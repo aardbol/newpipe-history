@@ -56,27 +56,27 @@ The only data leaving the page is the `.zip` you explicitly download.
 
 ## Development
 
-```
-src/core.js         pure logic — all SQL lives here (browser + node compatible)
-src/app.js          UI
-src/style.css       dark theme
-src/template.html   page skeleton with inlining markers
-build.py            inlines src/ + vendor/ (wasm as base64) → index.html
-fetch-vendor.sh     downloads pinned vendor libs, verifies sha256
-test/make-fixture.js  generates a synthetic NewPipe-schema db (no personal data)
-test/core.test.js   20 data-independent tests against any export db (node)
-test/browser-sim.js executes the built page's inline scripts in a browser-like VM
-.github/workflows/build.yml  CI: build + test + artifact; tags v* → release
+```sh
+src/core.js                  # pure logic — all SQL lives here (browser + node compatible)
+src/app.js                   # UI
+src/style.css                # dark theme
+src/template.html            # page skeleton with inlining markers
+build.py                     # inlines src/ + vendor/ (wasm as base64) → index.html
+fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
+test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
+test/core.test.js            # 20 data-independent tests against any export db (node)
+test/browser-sim.js          # executes the built page's inline scripts in a browser-like VM
+.github/workflows/build.yml  # CI: build + test + artifact; tags v* → release
 ```
 
 Rebuild and test (needs Python 3, curl and Node.js):
 
 ```sh
-./fetch-vendor.sh                                 # once; vendor/ is gitignored
-python3 build.py                                  # → index.html
+./fetch-vendor.sh                         # once; vendor/ is gitignored
+python3 build.py                          # → index.html
 node test/make-fixture.js /tmp/fixture.db
-node test/core.test.js /tmp/fixture.db            # or a real newpipe.db
-node test/browser-sim.js /tmp/fixture.db          # or an export .zip
+node test/core.test.js /tmp/fixture.db    # or a real newpipe.db
+node test/browser-sim.js /tmp/fixture.db  # or an export .zip
 ```
 
 CI runs these steps on every push and pull request with the synthetic fixture,
