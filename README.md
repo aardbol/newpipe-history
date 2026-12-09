@@ -65,7 +65,7 @@ build.py                     # inlines src/ + vendor/ (wasm as base64) → index
 fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
 test/core.test.js            # 20 data-independent tests against any export db (node)
-test/browser-sim.js          # executes the built page's inline scripts in a browser-like VM
+test/browser-sim.js          # built page: [hidden] vs author CSS, then inline scripts in a VM
 .github/workflows/build.yml  # CI: build + test + artifact; tags v* → release
 ```
 

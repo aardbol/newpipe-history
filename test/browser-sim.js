@@ -14,6 +14,23 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 if (scripts.length !== 5) throw new Error('expected 5 inline scripts, got ' + scripts.length);
 
+const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1].replace(/\/\*[\s\S]*?\*\//g, ' ');
+const hiddenIds = new Set([
+  ...[...html.matchAll(/id="([\w-]+)"[^>]*\bhidden\b/g)].map(m => m[1]),
+  ...[...html.matchAll(/\$\(['"]([\w-]+)['"]\)\.hidden\s*=/g)].map(m => m[1]),
+]);
+const overridden = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter(([, sel, body]) => /(^|[;{\s])display\s*:/.test(body))
+  .flatMap(([, sel]) => [...hiddenIds].filter(id => new RegExp('#' + id + '(?![\\w-])').test(sel)))
+  .filter((id, i, all) => all.indexOf(id) === i);
+const guarded = /\[\s*hidden\s*\]\s*\{[^}]*display\s*:\s*none\s*!important/i.test(css);
+if (overridden.length && !guarded) {
+  throw new Error('[hidden] is overridden by author display rules for: ' + overridden.join(', ') +
+    '. Add [hidden] { display: none !important; } to src/style.css');
+}
+console.log(`visibility check: ${hiddenIds.size} ids toggled by [hidden], ` +
+  `${overridden.length} with an author display rule, guard ${guarded ? 'present' : 'not needed'}`);
+
 const ctx = vm.createContext({
   console, TextDecoder, TextEncoder, setTimeout, clearTimeout,
   atob: s => Buffer.from(s, 'base64').toString('binary'),
