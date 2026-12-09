@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # release upload on tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # ubuntu-latest ships curl, python3, node and gh — no setup steps needed.
+      - name: Fetch pinned vendor libraries
+        run: ./fetch-vendor.sh
+
+      - name: Build single-file app
+        run: python3 build.py
+
+      - name: Create synthetic test fixture (no personal data)
+        run: node test/make-fixture.js /tmp/fixture.db
+
+      - name: Core tests
+        run: node test/core.test.js /tmp/fixture.db
+
+      - name: Browser simulation of built page
+        run: node test/browser-sim.js /tmp/fixture.db
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: newpipe-history
+          path: index.html
+
+      - name: Attach index.html to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" index.html \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Download index.html below and open it in any browser — fully offline, single file."

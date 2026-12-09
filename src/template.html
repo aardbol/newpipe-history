@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NewPipe History Explorer</title>
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="dropzone">
+    <h1>NewPipe <span>History Explorer</span></h1>
+    <p>Drop your <strong>newpipe.db</strong> or the NewPipe export <strong>.zip</strong> here.</p>
+    <p>You can also select <em>newpipe.db + newpipe.settings + preferences.json</em> together.</p>
+    <button id="pickBtn" class="primary">Choose file(s)…</button>
+    <input id="fileInput" type="file" multiple accept=".db,.zip,.sqlite,.settings,.json" hidden>
+    <p class="privacy">🔒 Everything runs locally in this page — the database never leaves your device.<br>
+    Works fully offline. Deleting entries only affects the in-memory copy until you export.</p>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <h1>NewPipe <span>History Explorer</span></h1>
+      <span id="fileName"></span>
+      <span id="dirtyBadge" hidden>modified</span>
+      <button id="openOther">Open another…</button>
+      <button id="undoBtn" disabled>Undo</button>
+      <button id="exportBtn" class="primary">Export NewPipe .zip</button>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="statVideos">—</div><div class="k">watched videos</div></div>
+      <div class="stat"><div class="v" id="statPlays">—</div><div class="k">total plays</div></div>
+      <div class="stat"><div class="v" id="statTime">—</div><div class="k">≈ watch time (plays × duration)</div></div>
+      <div class="stat"><div class="v" id="statRange" style="font-size:15px">—</div><div class="k">date range</div></div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card"><h3>Plays per month</h3><div class="chart" id="chartMonthly"></div></div>
+      <div class="chart-card"><h3>By hour of day</h3><div class="chart" id="chartHourly"></div></div>
+      <div class="chart-card"><h3>By weekday</h3><div class="chart" id="chartWeekday"></div></div>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search title, channel or URL…">
+      <label>from <input type="date" id="dateFrom"></label>
+      <label>to <input type="date" id="dateTo"></label>
+      <select id="sortSelect">
+        <option value="recent">Last watched ↓</option>
+        <option value="oldest">Last watched ↑</option>
+        <option value="plays">Most played</option>
+        <option value="duration">Longest</option>
+        <option value="title">Title A–Z</option>
+        <option value="first">First watched</option>
+      </select>
+      <button id="clearFilters">Clear filters</button>
+      <button id="deleteMatching" class="danger">Delete all matching</button>
+      <label class="thumb-toggle" title="Loads thumbnail images from YouTube/SoundCloud/etc. — off by default for privacy">
+        <input type="checkbox" id="thumbToggle"> thumbnails (online)
+      </label>
+    </div>
+
+    <div id="selectionBar">
+      <span id="selCount">0 selected</span>
+      <button id="selectMatching">Select all matching</button>
+      <button id="clearSelection" disabled>Clear selection</button>
+      <span class="spacer"></span>
+      <button id="deleteSelected" class="danger" disabled>Delete selected</button>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34px"><input type="checkbox" id="checkAll" title="Select page"></th>
+            <th class="thumb-cell"></th>
+            <th>Video</th>
+            <th class="num">Duration</th>
+            <th class="num">Plays</th>
+            <th>Last watched</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+      <div class="pagination">
+        <span id="pageInfo"></span>
+        <select id="pageSize">
+          <option value="50">50 / page</option>
+          <option value="100" selected>100 / page</option>
+          <option value="250">250 / page</option>
+          <option value="500">500 / page</option>
+        </select>
+        <button id="prevPage">← Prev</button>
+        <button id="nextPage">Next →</button>
+      </div>
+    </div>
+
+    <footer>
+      Export produces a NewPipe-compatible .zip — import via NewPipe → Settings → Content → Import.<br>
+      Date filters apply to the <em>last</em> watch of each video. Deleting removes all history + resume positions for the chosen videos; playlists, feed and subscriptions are untouched.
+    </footer>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="loading" hidden><div class="spinner"></div>Parsing database…</div>
+
+<script>
+/*__SQLJS__*/
+</script>
+<script>
+/*__FFLATE__*/
+</script>
+<script>
+var WASM_BASE64 = "__WASM_B64__";
+</script>
+<script>
+/*__CORE__*/
+</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>
