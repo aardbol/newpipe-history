@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fetch pinned vendor libraries and verify their checksums.
-# Needed only for rebuilding index.html or running the tests —
-# the committed index.html already has everything embedded.
+# Needed only for rebuilding index.html or running the tests: index.html is a build output (gitignored),
+# and the copy CI attaches to the release embed these libraries already.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p vendor

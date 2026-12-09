@@ -331,8 +331,12 @@
     if (!state.db) return;
     try {
       var dbBytes = NPCore.exportDb(state.db);
+      /* Only carry settings files that were actually in the input. NewPipe
+       * checks for newpipe.settings and, when present, Java-deserializes it, so
+       * a placeholder would make the import fail after it already replaced the
+       * database. Without the file NewPipe simply keeps its current settings. */
       var entries = { 'newpipe.db': dbBytes };
-      entries['newpipe.settings'] = state.carried['newpipe.settings'] || new TextEncoder().encode('{}');
+      if (state.carried['newpipe.settings']) entries['newpipe.settings'] = state.carried['newpipe.settings'];
       if (state.carried['preferences.json']) entries['preferences.json'] = state.carried['preferences.json'];
       var zipped = fflate.zipSync(entries, { level: 6 });
       var now = new Date();
@@ -347,7 +351,10 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
-      toast('Exported ' + name + ' — import it in NewPipe via Settings → Content → Import.');
+      var extra = Object.keys(entries).filter(function (n) { return n !== 'newpipe.db'; });
+      toast('Exported ' + name + ' (' +
+        (extra.length ? 'with ' + extra.join(' + ') : 'database only: your NewPipe settings stay untouched') +
+        '). Import it in NewPipe via Settings → Content → Import.');
     } catch (e) {
       console.error(e);
       toast('Export failed: ' + e.message, 'err');

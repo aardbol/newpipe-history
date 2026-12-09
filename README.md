@@ -16,9 +16,12 @@ fully offline, with zero network calls: SQLite runs as embedded WASM
 - **Input**: drop `newpipe.db`, the NewPipe export `.zip`, or select
   `newpipe.db` + `newpipe.settings` + `preferences.json` together.
   Settings files found in the input are carried through to the export untouched.
+  If the input had none, the export ships just the database — NewPipe keeps its
+  own settings (a placeholder would break the import).
 - **Overview**: watched videos, total plays, approximate watch time
   (plays × duration), date range; charts for plays per month, hour of day and weekday.
-- **History table**: search (title / channel / URL), date-range filter
+- **History table**: search (title / channel / URL) as a plain substring, so
+  `%` and `_` match themselves; date-range filter
   (on the *last* watch of each video), six sort modes, pagination.
 - **Multi-select actions**: select a page, select everything matching the
   current filters, delete selected or delete all matching — each with a
@@ -62,7 +65,7 @@ src/template.html   page skeleton with inlining markers
 build.py            inlines src/ + vendor/ (wasm as base64) → index.html
 fetch-vendor.sh     downloads pinned vendor libs, verifies sha256
 test/make-fixture.js  generates a synthetic NewPipe-schema db (no personal data)
-test/core.test.js   19 data-independent tests against any export db (node)
+test/core.test.js   20 data-independent tests against any export db (node)
 test/browser-sim.js executes the built page's inline scripts in a browser-like VM
 .github/workflows/build.yml  CI: build + test + artifact; tags v* → release
 ```

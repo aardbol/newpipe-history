@@ -39,6 +39,13 @@
     return db;
   }
 
+  /* Plain substring search: % and _ are LIKE operators, so they get escaped
+   * along with the escape character itself — otherwise typing '%' would match
+   * every row. SQLite's LIKE is already case-insensitive for ASCII. */
+  function likePattern(term) {
+    return '%' + term.replace(/[\\%_]/g, function (ch) { return '\\' + ch; }) + '%';
+  }
+
   /* Build WHERE/HAVING + params from filters.
    * Date range filters on the LAST watch of each video. */
   function filterClause(f) {
@@ -46,8 +53,9 @@
     var having = [];
     var params = {};
     if (f.search && f.search.trim()) {
-      where.push('(s.title LIKE $q OR s.uploader LIKE $q OR s.url LIKE $q)');
-      params.$q = '%' + f.search.trim() + '%';
+      where.push("(s.title LIKE $q ESCAPE '\\' OR s.uploader LIKE $q ESCAPE '\\'" +
+        " OR s.url LIKE $q ESCAPE '\\')");
+      params.$q = likePattern(f.search.trim());
     }
     if (f.from) having.push('MAX(h.access_date) >= $from');
     if (f.to) having.push('MAX(h.access_date) <= $to');

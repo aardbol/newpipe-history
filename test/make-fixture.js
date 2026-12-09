@@ -52,7 +52,11 @@ const END = Date.UTC(2026, 11, 1);
   const insState = db.prepare('INSERT INTO stream_state (stream_id, progress_time) VALUES (?,?)');
 
   for (let i = 1; i <= N + 10; i++) {
-    const title = ADJ[i % ADJ.length] + ' ' + NOUN[i % NOUN.length] + ' Session ' + i;
+    let title = ADJ[i % ADJ.length] + ' ' + NOUN[i % NOUN.length] + ' Session ' + i;
+    // a few titles holding LIKE metacharacters, so tests can prove they match literally
+    if (i === 60) title = 'Amber%Harbor Session 60';
+    if (i === 90) title = 'Golden\\Signal Session 90';
+    if (i === 137) title = 'Silent_Canyon Session 137';
     insStream.run([i, 0, 'https://www.youtube.com/watch?v=fixture' + String(i).padStart(4, '0'),
       title, 'VIDEO_STREAM', 60 + rnd(3600), NOUN[i % NOUN.length] + ' Channel',
       'https://i.ytimg.com/vi/fixture' + i + '/default.jpg']);

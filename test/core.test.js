@@ -76,6 +76,28 @@ const one = (db, sql) => db.exec(sql)[0].values[0][0];
     const re = new RegExp(term, 'i');
     r.rows.forEach(x => assert.ok(re.test(x.title + ' ' + x.uploader + ' ' + x.url)));
   });
+  ok('search treats %, _ and \\ as literal characters', () => {
+    for (const ch of ['%', '_', '\\']) {
+      // independent baseline: rows literally containing the character
+      const where = `instr(s.title,'${ch}')>0 OR instr(s.uploader,'${ch}')>0 OR instr(s.url,'${ch}')>0`;
+      const lit = one(db, `SELECT COUNT(DISTINCT h.stream_id) FROM stream_history h
+        JOIN streams s ON s.uid = h.stream_id WHERE ${where}`);
+      assert.ok(lit < expected.videos, 'nothing to distinguish for ' + ch);
+      const r = core.listEntries(db, { search: ch, sort: 'recent' }, 1000, 0);
+      assert.strictEqual(r.total, lit, 'wildcard leaked for ' + JSON.stringify(ch));
+      assert.strictEqual(core.allMatchingIds(db, { search: ch }).length, lit);
+      r.rows.forEach(x => {
+        assert.ok((x.title + ' ' + x.uploader + ' ' + x.url).includes(ch));
+        // a title containing metacharacters must still find itself (and only rows
+        // that really contain it — other titles may be longer, so no equality)
+        const again = core.listEntries(db, { search: x.title, sort: 'recent' }, 1000, 0);
+        const needle = String(x.title).toLowerCase();
+        assert.ok(again.rows.some(y => y.uid === x.uid), 'row lost when searching its own title');
+        again.rows.forEach(y =>
+          assert.ok((y.title + ' ' + y.uploader + ' ' + y.url).toLowerCase().includes(needle)));
+      });
+    }
+  });
   ok('date range filter on last watch', () => {
     const to = s0.lastDate;
     const from = to - 180 * 86400 * 1000; // last ~6 months
