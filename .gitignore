@@ -1,0 +1,13 @@
+# index.html is built by CI and attached to releases; vendor libs are fetched pinned
+index.html
+vendor/
+# never commit anyone's watch history
+*.db
+*.sqlite
+NewPipeData*.zip
+newpipe.settings
+preferences.json
+# misc
+node_modules/
+__pycache__/
+*.pyc
