@@ -69,7 +69,7 @@ fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
 test/core.test.js            # 20 data-independent tests against any export db (node)
 test/site.test.js            # static checks on the staged site
-test/browser-sim.js          # staged page: [hidden] vs author CSS, then scripts in a VM
+test/browser-sim.js          # runs the staged page's scripts in a VM against a db (node)
 .github/workflows/build.yml  # CI: make ci on push/PR; push to main deploys site/
 ```
 

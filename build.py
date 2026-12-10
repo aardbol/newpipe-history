@@ -23,6 +23,15 @@ ASSETS = [
 ]
 
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "site"
+# Staging wipes DEST first, so refuse any target that could take source with it:
+# it must live inside the repo, must not be the repo root, and must not be a
+# directory that holds a staged asset (`build.py src` used to delete src/).
+dest, root_res = dest.resolve(), root.resolve()
+if dest == root_res or root_res not in dest.parents:
+    sys.exit(f"FATAL: refusing to stage into {dest} — DEST must be a directory inside {root_res}")
+for asset in ASSETS:
+    if dest in (root_res / asset).resolve().parents:
+        sys.exit(f"FATAL: refusing to stage into {dest} — it holds {asset}, which is staged source")
 
 for asset in ASSETS:
     if not (root / asset).is_file():

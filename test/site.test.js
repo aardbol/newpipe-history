@@ -86,7 +86,9 @@ try {
   });
 
   ok('the wasm URL is decided in app.js, and points at vendor/', () => {
-    if (!/locateFile[\s\S]{0,120}vendor\//.test(read('src/app.js'))) {
+    // The quote is part of the match on purpose: '/vendor/' also contains the
+    // substring "vendor/", but a root-absolute path 404s under /newpipe-history/.
+    if (!/locateFile[\s\S]{0,120}['"](?:\.\/)?vendor\//.test(read('src/app.js'))) {
       fail('src/app.js has no locateFile returning a vendor/ path — nothing else in the page references the .wasm');
     }
     return 'locateFile -> vendor/';

@@ -72,6 +72,12 @@
       // URL, which is what keeps the site working under /newpipe-history/.
       state.sqlPromise = initSqlJs({
         locateFile: function (f) { return 'vendor/' + f; }
+      }).catch(function (err) {
+        // Do not cache a rejection: one transient fetch failure would otherwise
+        // fail every later drop until the page is reloaded.
+        state.sqlPromise = null;
+        throw new Error('could not load the SQLite engine from vendor/sql-wasm.wasm: ' +
+          ((err && err.message) || err));
       });
     }
     return state.sqlPromise;

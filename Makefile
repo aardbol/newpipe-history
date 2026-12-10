@@ -37,6 +37,9 @@ CORE_DB      := $(DB)
 endif
 
 .DEFAULT_GOAL := help
+# A failed recipe must not leave a half-written target that make then treats as
+# up to date (a truncated /tmp/<zip>.db used to satisfy the next `make extract`).
+.DELETE_ON_ERROR:
 .PHONY: help vendor refresh build serve serve-subpath test fixture extract core site-test \
         sim ci live clean distclean
 
@@ -65,21 +68,20 @@ build: $(VENDOR) ## stage site/ from index.html + src/ + vendor/
 
 serve: build ## serve site/ at http://127.0.0.1:8000/ (PORT= overrides)
 	@echo 'serving $(SITE)/ at http://127.0.0.1:$(PORT)/  (ctrl-c to stop)'
-	@python3 -m http.server $(PORT) -d $(SITE)
+	@python3 -m http.server $(PORT) --bind 127.0.0.1 -d $(SITE)
 
 # Pages serves this repo under /newpipe-history/. Absolute asset paths look fine on
 # `make serve` and 404 there, so this reproduces the real base with a symlink in /tmp.
 serve-subpath: build ## same under /newpipe-history/, as Pages serves it
 	@mkdir -p /tmp/nph-pages && ln -sfn "$(CURDIR)/$(SITE)" /tmp/nph-pages/newpipe-history
 	@echo 'serving at http://127.0.0.1:$(PORT)/newpipe-history/  (ctrl-c to stop)'
-	@cd /tmp/nph-pages && python3 -m http.server $(PORT)
+	@cd /tmp/nph-pages && python3 -m http.server $(PORT) --bind 127.0.0.1
 
 live: ## print status and cache headers for URL and each staged asset
-	@for p in "" src/core.js src/app.js src/style.css vendor/sql-wasm.js vendor/sql-wasm.wasm; do \
+	@for p in "" src/core.js src/app.js src/style.css vendor/sql-wasm.js vendor/sql-wasm.wasm vendor/fflate.js; do \
 		printf '  %-26s' "$${p:-index.html}"; \
 		curl -sSI "$(URL)$$p" | tr -d '\r' \
-			| awk 'NR==1 {printf "%s ", $$2} tolower($$1) ~ /^content-(type|length):/ {printf "  %s", $$0}'; \
-		echo; \
+			| awk 'NR==1 {printf " %s", $$2} tolower($$1) ~ /^content-type:|^cache-control:/ {printf "  %s", $$0} END {print ""}'; \
 	done
 
 ## — tests -------------------------------------------------------------------
@@ -89,7 +91,7 @@ test: build fixture $(CORE_DB) ## run every suite against DB (/tmp/fixture.db)
 	node test/site.test.js
 	node test/browser-sim.js $(DB)
 
-fixture: $(FIXTURE) ## generate the synthetic db (no personal data)
+fixture: $(VENDOR) $(FIXTURE) ## generate the synthetic db (no personal data)
 
 $(FIXTURE): test/make-fixture.js
 	node test/make-fixture.js $@
@@ -103,7 +105,7 @@ core: build $(CORE_DB) ## core logic + export roundtrip against DB
 site-test: build ## static checks on the staged site
 	node test/site.test.js
 
-sim: build ## run the staged page's scripts in a VM against DB
+sim: build $(DB) ## run the staged page's scripts in a VM against DB
 	node test/browser-sim.js $(DB)
 
 ci: vendor ## the build job, step by step, with the synthetic fixture
@@ -115,8 +117,12 @@ ci: vendor ## the build job, step by step, with the synthetic fixture
 
 ## — cleanup -----------------------------------------------------------------
 
-clean: ## remove site/
-	rm -rf $(SITE)
+clean: ## remove site/ and the generated /tmp databases
+	rm -rf $(SITE) /tmp/nph-pages
+	rm -f $(FIXTURE)
+ifneq ($(ZIP_DB),)
+	rm -f $(CORE_DB)
+endif
 
 distclean: clean ## also remove vendor/ (refetching needs network)
 	rm -rf vendor

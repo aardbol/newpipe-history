@@ -7,8 +7,12 @@ cd "$(dirname "$0")"
 mkdir -p vendor
 
 fetch() { # url file sha256
-  curl -fsSL -o "vendor/$2" "$1"
-  echo "$3  vendor/$2" | sha256sum -c -
+  # Download beside the target and rename only after the checksum passes, so a
+  # failure cannot leave unverified bytes where a later build would stage them.
+  tmp="vendor/$2.tmp"
+  curl -fsSL -o "$tmp" "$1" || { rm -f "$tmp"; return 1; }
+  echo "$3  $tmp" | sha256sum -c - || { rm -f "$tmp"; return 1; }
+  mv "$tmp" "vendor/$2"
 }
 
 fetch https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js sql-wasm.js 694ca5b36aa3e6e71f417819d7df390b65343665fcfa5c69015ca33d93d291b3
