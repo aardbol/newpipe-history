@@ -3,12 +3,13 @@
 Explore, filter and clean up the watch history in a [NewPipe](https://newpipe.net/)
 export without leaving your browser, then write it back as a `.zip` NewPipe can import.
 
-The whole app is one file, `index.html` (about 1 MB). Download it from the
-[latest release](../../releases/latest) or [build it yourself](#development);
-every CI run also attaches it as an artifact. Open it in any modern browser.
-It works from `file://`, fully offline, with no network calls: SQLite runs as
-embedded WASM ([sql.js](https://github.com/sql-js/sql.js)) and zip handling is
-[fflate](https://github.com/101arrowz/fflate). Your database never leaves the page.
+The app runs at **https://aardbol.github.io/newpipe-history/**. Everything happens in your browser:
+the page loads its own scripts and the SQLite engine from the same origin and makes no other request,
+so your database never leaves the page. SQLite runs as embedded WASM
+([sql.js](https://github.com/sql-js/sql.js)) and zip handling is [fflate](https://github.com/101arrowz/fflate).
+
+To run it from a checkout, `python3 build.py`, then
+`python3 -m http.server -d site`; see [Development](#development).
 
 ## Features
 
@@ -51,36 +52,40 @@ import it right away. Otherwise you roll your history back to the export's date.
 
 ## Privacy
 
-No server, no telemetry, no external requests (unless you enable thumbnails).
-The only data leaving the page is the `.zip` you explicitly download.
+No server, no telemetry. The only requests the page makes are for its own files
+on the same origin; thumbnails are the one opt-in external fetch. The only data
+leaving the page is the `.zip` you explicitly download.
 
 ## Development
 
 ```sh
+index.html                   # the page: markup + relative <link>/<script src> refs
 src/core.js                  # pure logic — all SQL lives here (browser + node compatible)
 src/app.js                   # UI
 src/style.css                # dark theme
-src/template.html            # page skeleton with inlining markers
-build.py                     # inlines src/ + vendor/ (wasm as base64) → index.html
+build.py                     # stages index.html + src/ + vendor/ into site/
 fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
 test/core.test.js            # 20 data-independent tests against any export db (node)
-test/browser-sim.js          # built page: [hidden] vs author CSS, then inline scripts in a VM
-.github/workflows/build.yml  # CI: build + test + artifact; tags v* → release
+test/site.test.js            # static checks on the staged site
+test/browser-sim.js          # staged page: [hidden] vs author CSS, then scripts in a VM
+.github/workflows/build.yml  # CI: build + test on push/PR; push to main deploys site/ to Pages
 ```
 
 Rebuild and test (needs Python 3, curl and Node.js):
 
 ```sh
 ./fetch-vendor.sh                         # once; vendor/ is gitignored
-python3 build.py                          # → index.html
+python3 build.py                          # → site/
+python3 -m http.server 8000 -d site       # then open http://127.0.0.1:8000/
 node test/make-fixture.js /tmp/fixture.db
 node test/core.test.js /tmp/fixture.db    # or a real newpipe.db
+node test/site.test.js
 node test/browser-sim.js /tmp/fixture.db  # or an export .zip
 ```
 
-CI runs these steps on every push and pull request with the synthetic fixture,
-uploads `index.html` as an artifact, and on `v*` tags attaches it to a GitHub release.
+CI runs these on every push and pull request against the synthetic fixture, and
+a push to `main` deploys `site/` to GitHub Pages. There is no release artifact.
 
 The tests derive all expected values from the database itself, so they run
 against any NewPipe export. They cover listing/filtering/sorting, chart
