@@ -23,7 +23,8 @@ From a checkout, build with `python3 build.py` and serve the result with
   hour of day and weekday.
 - **History table**: search (title / channel / URL) as a plain substring, so
   `%` and `_` are literal; date-range filter
-  (on the *last* watch of each video), six sort modes, pagination.
+  (on the *last* watch of each video), six sort modes, and pagination with
+  first, previous, next and last.
 - **Multi-select actions**: select a page, select everything matching the
   current filters, delete selected or delete all matching. Each of those asks for
   confirmation first, with the number of videos it will delete.

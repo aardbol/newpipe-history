@@ -137,7 +137,8 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 
 /* pagination */
 .pagination { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
-#pageInfo { color: var(--muted); font-size: 13px; margin-right: auto; }
+.page-nav { display: flex; gap: 6px; margin-left: auto; }
+#pageInfo { color: var(--muted); font-size: 13px; }
 
 /* toasts */
 #toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }

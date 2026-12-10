@@ -17,6 +17,7 @@
     page: 0,
     pageSize: 100,
     total: 0,
+    maxPage: 0,
     pageRows: [],
     chartYear: null,
     chartYearsKey: '',
@@ -243,9 +244,9 @@
     var res = NPCore.listEntries(state.db, state.filters, state.pageSize, state.page * state.pageSize);
     state.pageRows = res.rows;
     state.total = res.total;
-    var maxPage = Math.max(0, Math.ceil(res.total / state.pageSize) - 1);
-    if (state.page > maxPage) {
-      state.page = maxPage;
+    state.maxPage = Math.max(0, Math.ceil(res.total / state.pageSize) - 1);
+    if (state.page > state.maxPage) {
+      state.page = state.maxPage;
       res = NPCore.listEntries(state.db, state.filters, state.pageSize, state.page * state.pageSize);
       state.pageRows = res.rows;
       state.total = res.total;
@@ -320,8 +321,10 @@
     var start = res.total ? state.page * state.pageSize + 1 : 0;
     var end = Math.min(res.total, (state.page + 1) * state.pageSize);
     $('pageInfo').textContent = fmtInt(start) + '–' + fmtInt(end) + ' of ' + fmtInt(res.total);
+    $('firstPage').disabled = state.page === 0;
     $('prevPage').disabled = state.page === 0;
-    $('nextPage').disabled = state.page >= maxPage;
+    $('nextPage').disabled = state.page >= state.maxPage;
+    $('lastPage').disabled = state.page >= state.maxPage;
     $('deleteMatching').textContent = 'Delete all ' + fmtInt(res.total) + ' matching';
     $('deleteMatching').disabled = res.total === 0;
     $('selectMatching').textContent = 'Select all ' + fmtInt(res.total) + ' matching';
@@ -521,8 +524,10 @@
       doDelete(ids, 'everything matching the current filters');
     });
 
+    $('firstPage').addEventListener('click', function () { state.page = 0; renderTable(); });
     $('prevPage').addEventListener('click', function () { state.page--; renderTable(); });
     $('nextPage').addEventListener('click', function () { state.page++; renderTable(); });
+    $('lastPage').addEventListener('click', function () { state.page = state.maxPage; renderTable(); });
     $('pageSize').addEventListener('change', function (e) {
       state.pageSize = +e.target.value;
       state.page = 0;
