@@ -1,8 +1,13 @@
-/* NewPipe History Explorer — UI. Depends on NPCore, initSqlJs, fflate, WASM_BASE64. */
+/* NewPipe History Explorer — UI. Depends on NPCore, initSqlJs, fflate. */
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+
+  var NEEDS_SERVER = 'This build loads its SQLite engine from vendor/, which a browser only fetches over http. ' +
+    'Serve it with: python3 -m http.server 8000 -d site — or use the hosted version at ' +
+    'https://aardbol.github.io/newpipe-history/';
+  var IS_FILE = location.protocol === 'file:';
 
   var state = {
     db: null,
@@ -63,10 +68,11 @@
 
   function getSQL() {
     if (!state.sqlPromise) {
-      var bin = atob(WASM_BASE64);
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      state.sqlPromise = initSqlJs({ wasmBinary: bytes });
+      // Relative, not absolute: the glue resolves it against the document base
+      // URL, which is what keeps the site working under /newpipe-history/.
+      state.sqlPromise = initSqlJs({
+        locateFile: function (f) { return 'vendor/' + f; }
+      });
     }
     return state.sqlPromise;
   }
@@ -78,6 +84,7 @@
   }
 
   async function handleFiles(fileList) {
+    if (IS_FILE) { toast(NEEDS_SERVER, 'err'); return; }
     var files = Array.from(fileList || []);
     if (!files.length) return;
     $('loading').hidden = false;
@@ -379,6 +386,7 @@
   }
 
   function init() {
+    if (IS_FILE) toast(NEEDS_SERVER, 'err');
     var dz = $('dropzone');
     $('pickBtn').addEventListener('click', function () { $('fileInput').click(); });
     $('fileInput').addEventListener('change', function (e) { handleFiles(e.target.files); });

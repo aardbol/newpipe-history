@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NewPipe History Explorer</title>
-<style>
-/*__STYLE__*/
-</style>
+<link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <div class="wrap">
@@ -108,20 +106,9 @@
 <div id="toasts"></div>
 <div id="loading" hidden><div class="spinner"></div>Parsing database…</div>
 
-<script>
-/*__SQLJS__*/
-</script>
-<script>
-/*__FFLATE__*/
-</script>
-<script>
-var WASM_BASE64 = "__WASM_B64__";
-</script>
-<script>
-/*__CORE__*/
-</script>
-<script>
-/*__APP__*/
-</script>
+<script src="vendor/sql-wasm.js"></script>
+<script src="vendor/fflate.js"></script>
+<script src="src/core.js"></script>
+<script src="src/app.js"></script>
 </body>
 </html>

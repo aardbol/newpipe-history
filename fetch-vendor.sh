@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fetch pinned vendor libraries and verify their checksums.
-# Needed only for rebuilding index.html or running the tests: index.html is a build output (gitignored),
-# and the copy CI attaches to the release embed these libraries already.
+# build.py stages these as separate files under site/, which is what Pages serves.
+# vendor/ is gitignored, so run this before building or testing.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p vendor
