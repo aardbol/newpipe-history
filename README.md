@@ -25,8 +25,10 @@ From a checkout, build with `python3 build.py` and serve the result with
   `%` and `_` are literal; date-range filter
   (on the *last* watch of each video), six sort modes, pagination.
 - **Multi-select actions**: select a page, select everything matching the
-  current filters, delete selected or delete all matching. Each action asks for
+  current filters, delete selected or delete all matching. Each of those asks for
   confirmation first, with the number of videos it will delete.
+- **Per-row delete**: every row also has a button that removes that one video on a
+  single click, since Undo is right there in the toast.
 - **Multi-level undo** for every delete, until the page is reloaded.
 - **Export**: a `NewPipeData-modified-<timestamp>.zip` you can import via
   NewPipe → Settings → Content → Import. The input file is never modified;

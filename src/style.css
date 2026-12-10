@@ -131,6 +131,9 @@ td.num, th.num { text-align: right; white-space: nowrap; }
   background: var(--panel2); border-radius: 20px; padding: 2px 9px; font-size: 13px; font-weight: 600;
 }
 .plays-badge.hot { background: var(--accent-soft); color: #ff8a80; }
+.act-cell { width: 36px; text-align: center; }
+.row-del { background: none; border: 0; color: var(--muted); font-size: 14px; line-height: 1; padding: 4px 8px; border-radius: 6px; }
+.row-del:hover:not(:disabled) { color: #ff8a80; background: var(--accent-soft); border-color: transparent; }
 
 /* pagination */
 .pagination { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
@@ -142,7 +145,13 @@ td.num, th.num { text-align: right; white-space: nowrap; }
   background: var(--panel2); border: 1px solid var(--border); border-left: 4px solid var(--green);
   border-radius: 8px; padding: 10px 14px; max-width: 380px; font-size: 14px;
   box-shadow: 0 6px 24px rgba(0,0,0,.5); transition: opacity .5s;
+  display: flex; align-items: center; gap: 10px;
 }
+.toast-action {
+  flex: none; margin-left: auto; background: none; border-color: var(--green); color: var(--green);
+  font-size: 13px; font-weight: 600; padding: 3px 10px;
+}
+.toast-action:hover:not(:disabled) { background: rgba(67, 160, 71, .16); }
 .toast.err { border-left-color: var(--accent); }
 .toast.out { opacity: 0; }
 

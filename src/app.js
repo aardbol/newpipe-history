@@ -55,16 +55,27 @@
   var timeFmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
   function fmtDate(ms) { return ms ? dateFmt.format(new Date(ms)) : '—'; }
   function fmtDateTime(ms) { return ms ? fmtDate(ms) + ' ' + timeFmt.format(new Date(ms)) : '—'; }
+  function shortTitle(t) { return t.length > 44 ? t.slice(0, 43) + '…' : t; }
 
   /* toast */
 
-  function toast(msg, kind) {
+  function toast(msg, kind, action) {
     var el = document.createElement('div');
     el.className = 'toast' + (kind ? ' ' + kind : '');
     el.textContent = msg;
+    var ms = 4000;
+    if (action) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action';
+      btn.textContent = action.label;
+      btn.addEventListener('click', function () { el.remove(); action.fn(); });
+      el.appendChild(btn);
+      ms = 8000;
+    }
     $('toasts').appendChild(el);
-    setTimeout(function () { el.classList.add('out'); }, 3500);
-    setTimeout(function () { el.remove(); }, 4000);
+    setTimeout(function () { el.classList.add('out'); }, ms - 500);
+    setTimeout(function () { el.remove(); }, ms);
   }
 
   /* loading */
@@ -289,7 +300,20 @@
       tdLast.textContent = fmtDateTime(r.last_seen);
       tdLast.title = 'First watched: ' + fmtDateTime(r.first_seen);
 
-      tr.append(tdCheck, tdThumb, tdTitle, tdDur, tdPlays, tdLast);
+      var tdAct = document.createElement('td');
+      tdAct.className = 'act-cell';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'row-del';
+      del.textContent = '✕';
+      del.title = 'Delete this video from history';
+      del.setAttribute('aria-label', 'Delete "' + r.title + '" from history');
+      del.addEventListener('click', function () {
+        performDelete([r.uid], 'Deleted "' + shortTitle(r.title) + '" from history.');
+      });
+      tdAct.appendChild(del);
+
+      tr.append(tdCheck, tdThumb, tdTitle, tdDur, tdPlays, tdLast, tdAct);
       tbody.appendChild(tr);
     });
 
@@ -345,12 +369,17 @@
       'This removes ALL their history entries and resume positions. Videos that are also in ' +
       'playlists, the feed or subscriptions are kept there. You can undo until you reload the page.';
     if (!confirm(msg)) return;
+    performDelete(ids, 'Deleted ' + fmtInt(ids.length) + ' videos from history.');
+  }
+  /* The delete itself. Every caller is one click, so the toast has to carry the way back. */
+  function performDelete(ids, message) {
+    if (!ids.length) return;
     try {
       var entry = NPCore.deleteStreams(state.db, ids);
       if (entry) state.journal.push(entry);
       ids.forEach(function (id) { state.selection.delete(id); });
       renderAll();
-      toast('Deleted ' + fmtInt(ids.length) + ' videos from history. Undo available.');
+      toast(message, '', { label: 'Undo', fn: doUndo });
     } catch (e) {
       console.error(e);
       toast('Delete failed: ' + e.message, 'err');
