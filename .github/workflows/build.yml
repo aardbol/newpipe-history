@@ -2,7 +2,6 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -18,7 +17,7 @@ jobs:
       - name: Fetch pinned vendor libraries
         run: ./fetch-vendor.sh
 
-      - name: Build single-file app
+      - name: Stage the site
         run: python3 build.py
 
       - name: Create synthetic test fixture (no personal data)
@@ -27,32 +26,43 @@ jobs:
       - name: Core tests
         run: node test/core.test.js /tmp/fixture.db
 
-      - name: Browser simulation of built page
+      - name: Staged-site checks
+        run: node test/site.test.js
+
+      - name: Browser simulation of the staged site
         run: node test/browser-sim.js /tmp/fixture.db
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: newpipe-history
-          path: index.html
+          name: site
+          path: site
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  deploy:
     needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        with:
+          enablement: true
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: newpipe-history
-          path: dist
-          merge-multiple: true
+          name: site
+          path: site
 
-      - name: Attach index.html to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/index.html \
-            --title "$GITHUB_REF_NAME" \
-            --notes "Download index.html below and open it in any browser — fully offline, single file."
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment
