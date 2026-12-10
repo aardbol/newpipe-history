@@ -1,6 +1,5 @@
-/* NewPipe History Explorer — core logic (browser + node compatible).
- * All functions operate on an opened sql.js Database. Nothing here touches
- * the DOM or the network.
+/* NewPipe History Explorer: core logic (browser + node compatible).
+ * All functions operate on an opened sql.js Database. Nothing here touches the DOM or the network.
  */
 (function (global) {
   'use strict';
@@ -40,7 +39,7 @@
   }
 
   /* Plain substring search: % and _ are LIKE operators, so they get escaped
-   * along with the escape character itself — otherwise typing '%' would match
+   * along with the escape character itself. Otherwise typing '%' would match
    * every row. SQLite's LIKE is already case-insensitive for ASCII. */
   function likePattern(term) {
     return '%' + term.replace(/[\\%_]/g, function (ch) { return '\\' + ch; }) + '%';
@@ -132,7 +131,7 @@
   }
 
   /* Charts use raw history rows weighted by repeat_count, in the viewer's
-   * local timezone. Buckets are computed in JS so DST is handled correctly. */
+   * local timezone. JS computes the buckets, which keeps DST correct. */
   function charts(db) {
     var monthly = {}, hourly = new Array(24).fill(0), weekday = new Array(7).fill(0);
     var stmt = db.prepare('SELECT access_date, repeat_count FROM stream_history');
@@ -169,9 +168,8 @@
   }
 
   /* Delete watch history for the given stream uids.
-   * Mirrors NewPipe's own behaviour: history + resume state go away, and
-   * stream rows are pruned ONLY when nothing else references them
-   * (other history, state, feed, playlist joins, playlist thumbnails).
+   * Mirrors NewPipe's own behaviour: history + resume state go away, and stream rows are pruned only when
+   * nothing else references them (other history, state, feed, playlist joins, playlist thumbnails).
    * Returns a journal entry that undoDelete() can replay backwards. */
   function deleteStreams(db, uids) {
     var ids = uids.map(function (x) {

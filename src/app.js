@@ -1,4 +1,4 @@
-/* NewPipe History Explorer — UI. Depends on NPCore, initSqlJs, fflate. */
+/* NewPipe History Explorer: UI. Depends on NPCore, initSqlJs, fflate. */
 (function () {
   'use strict';
 
@@ -27,7 +27,7 @@
   var SERVICES = { 0: 'YouTube', 1: 'SoundCloud', 2: 'media.ccc.de', 3: 'PeerTube', 4: 'Bandcamp' };
   var SERVICE_SHORT = { 0: 'YT', 1: 'SC', 2: 'CCC', 3: 'PT', 4: 'BC' };
 
-  /* ---------- formatting ---------- */
+  /* formatting */
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -53,7 +53,7 @@
   function fmtDate(ms) { return ms ? dateFmt.format(new Date(ms)) : '—'; }
   function fmtDateTime(ms) { return ms ? fmtDate(ms) + ' ' + timeFmt.format(new Date(ms)) : '—'; }
 
-  /* ---------- toast ---------- */
+  /* toast */
 
   function toast(msg, kind) {
     var el = document.createElement('div');
@@ -64,12 +64,12 @@
     setTimeout(function () { el.remove(); }, 4000);
   }
 
-  /* ---------- loading ---------- */
+  /* loading */
 
   function getSQL() {
     if (!state.sqlPromise) {
-      // Relative, not absolute: the glue resolves it against the document base
-      // URL, which is what keeps the site working under /newpipe-history/.
+      // Keep this path relative: the glue resolves it against the document base URL,
+      // which keeps the site working under /newpipe-history/.
       state.sqlPromise = initSqlJs({
         locateFile: function (f) { return 'vendor/' + f; }
       }).catch(function (err) {
@@ -140,7 +140,7 @@
     }
   }
 
-  /* ---------- rendering ---------- */
+  /* rendering */
 
   function renderAll() {
     renderStats();
@@ -306,7 +306,7 @@
     $('dirtyBadge').hidden = state.journal.length === 0;
   }
 
-  /* ---------- actions ---------- */
+  /* actions */
 
   function doDelete(ids, label) {
     if (!ids.length) return;
@@ -344,10 +344,9 @@
     if (!state.db) return;
     try {
       var dbBytes = NPCore.exportDb(state.db);
-      /* Only carry settings files that were actually in the input. NewPipe
-       * checks for newpipe.settings and, when present, Java-deserializes it, so
-       * a placeholder would make the import fail after it already replaced the
-       * database. Without the file NewPipe simply keeps its current settings. */
+      /* Only carry settings files that were in the input. NewPipe checks for newpipe.settings and, when present,
+       * Java-deserializes it, so a placeholder would make the import fail after it already replaced the
+       * database. Without the file, NewPipe keeps its current settings. */
       var entries = { 'newpipe.db': dbBytes };
       if (state.carried['newpipe.settings']) entries['newpipe.settings'] = state.carried['newpipe.settings'];
       if (state.carried['preferences.json']) entries['preferences.json'] = state.carried['preferences.json'];
@@ -384,7 +383,7 @@
     $('dropzone').hidden = false;
   }
 
-  /* ---------- wiring ---------- */
+  /* wiring */
 
   function debounce(fn, ms) {
     var t;

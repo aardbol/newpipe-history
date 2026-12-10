@@ -1,6 +1,6 @@
 /* Static checks on the staged site/ directory: what the deployed bundle has to
  * look like for GitHub Pages to serve it under a subpath. No browser and no
- * database involved — build.py decides what gets staged, this decides whether
+ * database involved. build.py decides what gets staged; this checks whether
  * what got staged is correct.
  * Run: node test/site.test.js [siteDir]
  */
@@ -26,9 +26,9 @@ function walk(dir, acc) {
   }
   return acc;
 }
-/* Asset references, not anchors: a root-absolute <a href> is a broken link, but
- * a root-absolute <link href> or <script src> is a blank page, which is the
- * failure this suite exists to prevent. */
+/* These are asset references, so anchors are out of scope: a root-absolute <a href> is only a broken link,
+ * while a root-absolute <link href> or <script src> takes the page down under a subpath.
+ * That is the failure this suite exists to prevent. */
 function assetRefs(html) {
   return [...html.matchAll(/<(?:link|script|img)\b[^>]*?>/gi)]
     .flatMap(m => [...m[0].matchAll(/(?:href|src)="([^"]+)"/g)].map(x => x[1]));
@@ -110,8 +110,7 @@ try {
   });
 
   ok('no element toggled by [hidden] is unguarded', () => {
-    // The check that used to live in browser-sim.js. #loading carries an author
-    // `display: flex`; only the rule above keeps it off the screen.
+    // #loading carries an author `display: flex`, so the [hidden] rule is what keeps it off the screen.
     const hiddenIds = new Set([
       ...[...read('index.html').matchAll(/id="([\w-]+)"[^>]*\bhidden\b/g)].map(m => m[1]),
       ...[...read('src/app.js').matchAll(/\$\(['"]([\w-]+)['"]\)\.hidden\s*=/g)].map(m => m[1]),

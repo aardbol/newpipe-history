@@ -1,4 +1,4 @@
-# site/ is staged by build.py and deployed to Pages; vendor libs are fetched pinned
+# site/ is staged by build.py and deployed to Pages; vendor libs are fetched with pinned checksums
 site/
 vendor/
 # never commit anyone's watch history

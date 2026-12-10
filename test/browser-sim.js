@@ -10,8 +10,7 @@ const path = require('path');
 
 const DB_PATH = process.argv[2];
 if (!DB_PATH) { console.error('usage: node test/browser-sim.js /path/to/newpipe.db-or-export.zip'); process.exit(2); }
-// The static [hidden] visibility check lives in test/site.test.js now: it inspects
-// the staged files, not a running page, so it has no business being here.
+// The [hidden] visibility check lives in test/site.test.js, where it inspects the staged files rather than a running page.
 const SITE = path.resolve(process.argv[3] || path.join(__dirname, '..', 'site'));
 const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
 const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
@@ -28,13 +27,12 @@ const ctx = vm.createContext({
 ctx.window = ctx;
 ctx.globalThis = ctx;
 
-// Everything but app.js, which touches document and location at load and has no
-// DOM here. Selecting by name rather than by position keeps this honest if a
-// script is ever reordered.
+// Every script except app.js, which touches document and location at load and has no DOM here.
+// Selecting by name rather than by position survives a reorder.
 const runnable = srcs.filter(s => s !== 'src/app.js');
 if (runnable.length !== 3) throw new Error('expected 3 runnable scripts besides app.js, got ' + runnable.join(', '));
 for (const s of runnable) vm.runInContext(fs.readFileSync(path.join(SITE, s), 'utf8'), ctx); // sql.js, fflate, core
-// NOTE: no `process` in the VM — sql.js detects Node via it, browsers have none.
+// NOTE: no `process` in the VM. sql.js uses it to detect Node, and browsers have none.
 
 vm.runInContext(`
 (async () => {

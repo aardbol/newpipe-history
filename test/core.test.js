@@ -38,7 +38,7 @@ const one = (db, sql) => db.exec(sql)[0].values[0][0];
     videos: one(db, 'SELECT COUNT(DISTINCT stream_id) FROM stream_history'),
     plays: one(db, 'SELECT SUM(repeat_count) FROM stream_history'),
   };
-  // pick a search term that actually occurs in recent titles
+  // pick a search term that occurs in recent titles
   const term = (() => {
     const res = db.exec('SELECT s.title FROM stream_history h JOIN streams s ON s.uid=h.stream_id ORDER BY h.access_date DESC LIMIT 50');
     for (const [title] of res[0].values) {
@@ -89,7 +89,7 @@ const one = (db, sql) => db.exec(sql)[0].values[0][0];
       r.rows.forEach(x => {
         assert.ok((x.title + ' ' + x.uploader + ' ' + x.url).includes(ch));
         // a title containing metacharacters must still find itself (and only rows
-        // that really contain it — other titles may be longer, so no equality)
+        // that contain it; other titles may be longer, so no equality)
         const again = core.listEntries(db, { search: x.title, sort: 'recent' }, 1000, 0);
         const needle = String(x.title).toLowerCase();
         assert.ok(again.rows.some(y => y.uid === x.uid), 'row lost when searching its own title');

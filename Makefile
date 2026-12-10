@@ -1,4 +1,4 @@
-# NewPipe History Explorer — local entry points
+# NewPipe History Explorer: local entry points
 #
 # Each target wraps a command you can also run by hand. CI runs the same steps in
 # the same order (.github/workflows/build.yml); `make ci` repeats them here.
@@ -47,7 +47,7 @@ help: ## list these targets
 	@printf 'usage: make [target]   (PORT, DB and URL are overridable)\n\n'
 	@awk -F':[^#]*## ' '/^[A-Za-z0-9_.-]+:[^#]*## / {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-## — inputs ------------------------------------------------------------------
+## inputs
 
 vendor: $(VENDOR) ## fetch vendor libs if missing, verifying sha256
 
@@ -58,11 +58,10 @@ refresh: ## re-download and re-verify vendor libs even when present
 	@rm -f $(VENDOR)
 	@./fetch-vendor.sh
 
-## — build and serve ---------------------------------------------------------
+## build and serve
 
-# build.py wipes site/ and restages it, so this always runs: copying seven files
-# takes milliseconds, and an unconditional stage removes any stale-output failure.
-# It also means two builds at once collide in site/ -- do not run make in parallel.
+# build.py wipes site/ and restages it, so this target always runs. Copying seven files takes milliseconds,
+# and an unconditional stage cannot leave stale output. Two builds at once collide in site/, so do not run make in parallel.
 build: $(VENDOR) ## stage site/ from index.html + src/ + vendor/
 	python3 build.py
 
@@ -70,8 +69,8 @@ serve: build ## serve site/ at http://127.0.0.1:8000/ (PORT= overrides)
 	@echo 'serving $(SITE)/ at http://127.0.0.1:$(PORT)/  (ctrl-c to stop)'
 	@python3 -m http.server $(PORT) --bind 127.0.0.1 -d $(SITE)
 
-# Pages serves this repo under /newpipe-history/. Absolute asset paths look fine on
-# `make serve` and 404 there, so this reproduces the real base with a symlink in /tmp.
+# Pages serves this repo under /newpipe-history/. Absolute asset paths look fine on `make serve` and 404 there,
+# so this target reproduces the real base path with a symlink in /tmp.
 serve-subpath: build ## same under /newpipe-history/, as Pages serves it
 	@mkdir -p /tmp/nph-pages && ln -sfn "$(CURDIR)/$(SITE)" /tmp/nph-pages/newpipe-history
 	@echo 'serving at http://127.0.0.1:$(PORT)/newpipe-history/  (ctrl-c to stop)'
@@ -84,7 +83,7 @@ live: ## print status and cache headers for URL and each staged asset
 			| awk 'NR==1 {printf " %s", $$2} tolower($$1) ~ /^content-type:|^cache-control:/ {printf "  %s", $$0} END {print ""}'; \
 	done
 
-## — tests -------------------------------------------------------------------
+## tests
 
 test: build fixture $(CORE_DB) ## run every suite against DB (/tmp/fixture.db)
 	node test/core.test.js $(CORE_DB)
@@ -115,7 +114,7 @@ ci: vendor ## the build job, step by step, with the synthetic fixture
 	node test/site.test.js
 	node test/browser-sim.js $(FIXTURE)
 
-## — cleanup -----------------------------------------------------------------
+## cleanup
 
 clean: ## remove site/ and the generated /tmp databases
 	rm -rf $(SITE) /tmp/nph-pages

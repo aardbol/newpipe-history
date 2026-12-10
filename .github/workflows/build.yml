@@ -14,9 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # One source of truth for the build steps: `make ci` locally runs the same
-      # sequence, in the same order, and hardcodes the synthetic fixture rather than
-      # any database passed in, so CI never touches a real export.
       - name: Build and test the staged site
         run: make ci
 

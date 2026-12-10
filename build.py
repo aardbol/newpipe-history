@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Stage the deployable site/ from index.html + src/ + vendor/.
 
-Nothing is inlined any more: the page references its assets by relative path and
-GitHub Pages serves them as-is, so the files a reader sees in DevTools are the
-files in this repository.
+The page references its assets by relative path and GitHub Pages serves them as-is,
+so the files a reader sees in DevTools are the files in this repository.
 """
 import pathlib
 import re
@@ -12,9 +11,8 @@ import sys
 
 root = pathlib.Path(__file__).parent
 
-# Everything the deployed site needs. Adding an asset to index.html without
-# adding it here is a hard error below, never a silently missing file.
-# vendor/sql-wasm.wasm belongs here even though no tag references it: src/app.js
+# Every file the deployed site needs. Adding an asset to index.html without listing it here fails the build,
+# so a missing file cannot slip through. vendor/sql-wasm.wasm belongs here even though no tag references it: src/app.js
 # hands its path to sql.js at runtime, and test/site.test.js pins that contract.
 ASSETS = [
     "index.html",
@@ -23,9 +21,8 @@ ASSETS = [
 ]
 
 dest = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "site"
-# Staging wipes DEST first, so refuse any target that could take source with it:
-# it must live inside the repo, must not be the repo root, and must not be a
-# directory that holds a staged asset (`build.py src` used to delete src/).
+# Staging wipes DEST first, so refuse any target that could take source with it: it must live inside the repo,
+# must not be the repo root, and must not hold a staged asset. Otherwise `build.py src` would delete src/.
 dest, root_res = dest.resolve(), root.resolve()
 if dest == root_res or root_res not in dest.parents:
     sys.exit(f"FATAL: refusing to stage into {dest} — DEST must be a directory inside {root_res}")
