@@ -32,7 +32,7 @@ From a checkout, build with `python3 build.py` and serve the result with
   single click, since Undo is right there in the toast.
 - **Multi-level undo** for every delete, until the page is reloaded.
 - **Export**: a `NewPipeData-modified-<timestamp>.zip` you can import via
-  NewPipe → Settings → Content → Import. The input file is never modified;
+  NewPipe → Settings → Backup and restore → Import database. The input file is never modified;
   all changes happen on an in-memory copy until you export.
 - Thumbnails are off by default because loading them fetches images from
   YouTube & co. A toggle turns them on.
@@ -51,7 +51,7 @@ This mirrors NewPipe's own history deletion:
 ## Import replaces, it does not merge
 
 NewPipe's import **replaces its entire database**. Always start from a
-fresh export (NewPipe → Settings → Content → Export), clean that up, and
+fresh export (NewPipe → Settings → Backup and restore → Export database), clean that up, and
 import it right away. Otherwise you roll your history back to the export's date.
 
 ## Privacy

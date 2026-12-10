@@ -49,10 +49,10 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 
 /* dropzone */
 #dropzone {
-  margin-top: 8vh;
+  margin-top: 5vh;
   border: 2px dashed var(--border);
   border-radius: 16px;
-  padding: 60px 24px;
+  padding: 40px 24px 44px;
   text-align: center;
   transition: border-color .15s, background .15s;
 }
@@ -60,8 +60,16 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
 #dropzone h1 { margin: 0 0 6px; font-size: 26px; }
 #dropzone h1 span { color: var(--accent); }
 #dropzone p { color: var(--muted); margin: 6px 0; }
-#dropzone .privacy { font-size: 13px; margin-top: 18px; }
-#pickBtn { margin-top: 14px; padding: 10px 22px; }
+#dropzone .intro { max-width: 660px; margin: 0 auto; text-align: left; }
+#dropzone .intro h2 { font-size: 15px; font-weight: 600; color: var(--text); margin: 22px 0 8px; }
+#dropzone .steps { margin: 0; padding-left: 22px; color: var(--muted); }
+#dropzone .steps li { margin: 7px 0; }
+#dropzone code {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 5px;
+  padding: 1px 6px; font-size: 13px;
+}
+#dropzone .privacy { font-size: 13px; margin-top: 22px; text-align: left; max-width: 660px; margin-left: auto; margin-right: auto; }
+#pickBtn { margin-top: 20px; padding: 10px 22px; }
 
 /* header */
 header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }

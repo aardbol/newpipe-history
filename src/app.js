@@ -428,7 +428,7 @@
       var extra = Object.keys(entries).filter(function (n) { return n !== 'newpipe.db'; });
       toast('Exported ' + name + ' (' +
         (extra.length ? 'with ' + extra.join(' + ') : 'database only: your NewPipe settings stay untouched') +
-        '). Import it in NewPipe via Settings → Content → Import.');
+        '). Import it in NewPipe under Settings → Backup and restore → Import database.');
     } catch (e) {
       console.error(e);
       toast('Export failed: ' + e.message, 'err');
