@@ -116,6 +116,21 @@ const one = (db, sql) => db.exec(sql)[0].values[0][0];
     assert.strictEqual(sum(c.hourly), s0.plays);
     assert.strictEqual(sum(c.weekday), s0.plays);
   });
+  ok('charts buckets plays by year and month', () => {
+    const c = core.charts(db);
+    const sum = a => a.reduce((x, y) => x + y, 0);
+    assert.ok(Array.isArray(c.years), 'charts() returned no years array');
+    assert.ok(c.byYear && typeof c.byYear === 'object', 'charts() returned no byYear map');
+    assert.ok(c.years.length > 0, 'no year has any plays');
+    assert.deepStrictEqual(c.years, [...c.years].sort((x, y) => x - y));
+    c.years.forEach(y => assert.strictEqual(c.byYear[y].length, 12));
+    assert.strictEqual(c.years.reduce((t, y) => t + sum(c.byYear[y]), 0), s0.plays);
+    // bucket 0 is January, so a 'YYYY-MM' key has to land at MM-1
+    c.monthly.forEach(m => {
+      const parts = m.key.split('-').map(Number);
+      assert.strictEqual(c.byYear[parts[0]][parts[1] - 1], m.plays);
+    });
+  });
   ok('rejects non-newpipe sqlite', () => {
     const other = new SQL.Database();
     other.run('CREATE TABLE foo(x)');

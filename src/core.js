@@ -133,14 +133,17 @@
   /* Charts use raw history rows weighted by repeat_count, in the viewer's
    * local timezone. JS computes the buckets, which keeps DST correct. */
   function charts(db) {
-    var monthly = {}, hourly = new Array(24).fill(0), weekday = new Array(7).fill(0);
+    var monthly = {}, byYear = {}, hourly = new Array(24).fill(0), weekday = new Array(7).fill(0);
     var stmt = db.prepare('SELECT access_date, repeat_count FROM stream_history');
     while (stmt.step()) {
       var row = stmt.get();
       var d = new Date(row[0]);
       var n = row[1] || 0; // keep consistent with SUM(repeat_count); rows with 0 plays add nothing
-      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var year = d.getFullYear(), month = d.getMonth();
+      var key = year + '-' + String(month + 1).padStart(2, '0');
       monthly[key] = (monthly[key] || 0) + n;
+      if (!byYear[year]) byYear[year] = new Array(12).fill(0);
+      byYear[year][month] += n;
       hourly[d.getHours()] += n;
       weekday[d.getDay()] += n;
     }
@@ -148,7 +151,8 @@
     var months = Object.keys(monthly).sort().map(function (k) {
       return { key: k, plays: monthly[k] };
     });
-    return { monthly: months, hourly: hourly, weekday: weekday };
+    var years = Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; });
+    return { monthly: months, hourly: hourly, weekday: weekday, years: years, byYear: byYear };
   }
 
   function captureRows(db, table, ids) {
