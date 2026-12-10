@@ -198,7 +198,9 @@
     var sel = $('chartYear');
     if (!c.years.length) {
       state.chartYear = null;
-      if (state.chartYearsKey !== '') { sel.length = 0; state.chartYearsKey = ''; }
+      // Clear even when the key is already empty: a reset leaves the old options in place.
+      sel.length = 0;
+      state.chartYearsKey = '';
       return;
     }
     if (c.years.indexOf(state.chartYear) === -1) state.chartYear = c.years[c.years.length - 1];
@@ -382,24 +384,31 @@
       if (entry) state.journal.push(entry);
       ids.forEach(function (id) { state.selection.delete(id); });
       renderAll();
-      toast(message, '', { label: 'Undo', fn: doUndo });
+      toast(message, '', { label: 'Undo', fn: function () { undoEntry(entry); } });
     } catch (e) {
       console.error(e);
       toast('Delete failed: ' + e.message, 'err');
     }
   }
 
-  function doUndo() {
-    var entry = state.journal.pop();
-    if (!entry) return;
+  /* Undo one journal entry by identity, so a toast restores the delete it names
+   * even when several deletes are pending. */
+  function undoEntry(entry) {
+    var i = state.journal.indexOf(entry);
+    if (i === -1) return;
     try {
       NPCore.undoDelete(state.db, entry);
+      state.journal.splice(i, 1);
       renderAll();
       toast('Restored.');
     } catch (e) {
       console.error(e);
       toast('Undo failed: ' + e.message, 'err');
     }
+  }
+  function doUndo() {
+    if (!state.journal.length) return;
+    undoEntry(state.journal[state.journal.length - 1]);
   }
 
   function doExport() {

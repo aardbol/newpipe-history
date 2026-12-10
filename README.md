@@ -71,9 +71,9 @@ build.py                     # stages index.html + src/ + vendor/ into site/
 Makefile                     # every command below as a target; CI runs make ci
 fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
-test/core.test.js            # 20 data-independent tests against any export db (node)
+test/core.test.js            # 21 data-independent tests against any export db (node)
 test/site.test.js            # static checks on the staged site
-test/browser-sim.js          # runs the staged page's scripts in a VM against a db (node)
+test/browser-sim.js          # runs every staged script except app.js in a VM against a db (node)
 .github/workflows/build.yml  # CI: make ci on push/PR; push to main deploys site/
 ```
 
