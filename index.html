@@ -13,21 +13,15 @@
     <h1>NewPipe <span>History Explorer</span></h1>
     <div class="intro">
       <p>NewPipe is a free, open-source app that plays YouTube on Android without ads or
-      tracking. It keeps your watch history in a database on the phone, and you can export that
-      database as one zip file.</p>
-      <p>This page opens that zip in your browser. Every video you watched lands in a table you
-      can search, sort and chart. You can drop entries you no longer want and export the result as
-      a NewPipe import file to put back on the phone.</p>
-      <h2>Get the file out of NewPipe</h2>
+      tracking. It keeps your watch history in a database on the phone, but the interface to manage
+      that history is very limited and at times buggy. But you can export that database as one zip
+      file and manage those records on this website. You can drop entries you no longer want and
+      export the result as a modified NewPipe export file to put back on the phone.</p>
+      <h2>How to get the file out of NewPipe</h2>
       <ol class="steps">
-        <li>In NewPipe, open <em>Settings</em> and tap <em>Export database</em>. Current versions
-        put it under <em>Backup and restore</em>; older ones had it under <em>Content</em>.</li>
-        <li>NewPipe asks where to save. Pick a place you can reach from this computer, then copy
-        the whole <code>NewPipeData-&lt;date&gt;.zip</code> across.</li>
-        <li>Drop the zip anywhere on this panel, or press the button below. A plain
-        <code>newpipe.db</code> works on its own too. Select it together with
-        <code>newpipe.settings</code> and <code>preferences.json</code> if you want the export to
-        carry those along.</li>
+        <li>In NewPipe, open <em>Settings → Backup and restore → Export database</em>. It creates the
+        <code>NewPipeData-&lt;date&gt;.zip</code> file.</li>
+        <li>Drop the zip anywhere on this panel, or press the button below.</li>
       </ol>
     </div>
     <button id="pickBtn" class="primary">Choose file(s)…</button>
