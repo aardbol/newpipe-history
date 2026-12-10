@@ -18,6 +18,8 @@
     pageSize: 100,
     total: 0,
     pageRows: [],
+    chartYear: null,
+    chartYearsKey: '',
     selection: new Set(),
     journal: [],
     thumbs: false,
@@ -26,6 +28,7 @@
 
   var SERVICES = { 0: 'YouTube', 1: 'SoundCloud', 2: 'media.ccc.de', 3: 'PeerTube', 4: 'Bandcamp' };
   var SERVICE_SHORT = { 0: 'YT', 1: 'SC', 2: 'CCC', 3: 'PT', 4: 'BC' };
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* formatting */
 
@@ -126,6 +129,8 @@
       state.journal = [];
       state.selection.clear();
       state.page = 0;
+      state.chartYear = null;
+      state.chartYearsKey = '';
       $('dropzone').hidden = true;
       $('app').hidden = false;
       $('fileName').textContent = dbName;
@@ -176,13 +181,38 @@
     });
   }
 
+  /* The year picker drives the monthly chart only. Hourly and weekday stay all-time. */
+  function syncYear(c) {
+    var sel = $('chartYear');
+    if (!c.years.length) {
+      state.chartYear = null;
+      if (state.chartYearsKey !== '') { sel.length = 0; state.chartYearsKey = ''; }
+      return;
+    }
+    if (c.years.indexOf(state.chartYear) === -1) state.chartYear = c.years[c.years.length - 1];
+    // Rebuilding options on every render would drop the user's selection focus, so it
+    // only happens when the set of years changed.
+    var key = c.years.join(',');
+    if (key !== state.chartYearsKey) {
+      sel.length = 0;
+      c.years.forEach(function (y) {
+        var o = document.createElement('option');
+        o.value = y;
+        o.textContent = y;
+        sel.appendChild(o);
+      });
+      state.chartYearsKey = key;
+    }
+    sel.value = state.chartYear;
+  }
   function renderCharts() {
     var c = NPCore.charts(state.db);
-    var monthLabels = c.monthly.map(function (m) {
-      var parts = m.key.split('-');
-      return new Date(+parts[0], +parts[1] - 1, 1).toLocaleString(undefined, { month: 'short', year: '2-digit' });
+    syncYear(c);
+    var vals = c.byYear[state.chartYear] || new Array(12).fill(0);
+    var titles = state.chartYear === null ? null : MONTHS.map(function (_, i) {
+      return state.chartYear + '-' + String(i + 1).padStart(2, '0');
     });
-    barChart($('chartMonthly'), monthLabels, c.monthly.map(function (m) { return m.plays; }), c.monthly.map(function (m) { return m.key; }));
+    barChart($('chartMonthly'), MONTHS, vals, titles);
     barChart($('chartHourly'), Array.from({ length: 24 }, function (_, i) { return i % 3 === 0 ? String(i) : ''; }), c.hourly,
       Array.from({ length: 24 }, function (_, i) { return i + ':00–' + i + ':59'; }));
     var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -379,6 +409,8 @@
     state.journal = [];
     state.selection.clear();
     state.carried = {};
+    state.chartYear = null;
+    state.chartYearsKey = '';
     $('app').hidden = true;
     $('dropzone').hidden = false;
   }
@@ -429,6 +461,11 @@
     $('thumbToggle').addEventListener('change', function (e) {
       state.thumbs = e.target.checked;
       renderTable();
+    });
+
+    $('chartYear').addEventListener('change', function (e) {
+      state.chartYear = +e.target.value;
+      renderCharts();
     });
 
     $('checkAll').addEventListener('change', function (e) {

@@ -83,7 +83,8 @@ header h1 span { color: var(--accent); }
 .charts { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
 .chart-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
-.chart-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.chart-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.chart-card h3 select { margin-left: auto; font-size: 12px; padding: 2px 6px; }
 .chart { display: flex; align-items: stretch; gap: 2px; height: 110px; overflow-x: auto; }
 .bar-col { flex: 1 0 14px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 14px; }
 .bar { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; opacity: .85; }

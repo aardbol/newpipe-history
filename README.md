@@ -19,7 +19,8 @@ From a checkout, build with `python3 build.py` and serve the result with
   If the input had none, the export ships just the database and NewPipe keeps its
   own settings, since a placeholder would break the import.
 - **Overview**: watched videos, total plays, approximate watch time
-  (plays × duration), date range; charts for plays per month, hour of day and weekday.
+  (plays × duration), date range; charts for plays per month in a year you pick,
+  hour of day and weekday.
 - **History table**: search (title / channel / URL) as a plain substring, so
   `%` and `_` are literal; date-range filter
   (on the *last* watch of each video), six sort modes, pagination.

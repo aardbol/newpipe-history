@@ -109,6 +109,16 @@ try {
     return 'guard present';
   });
 
+  /* A missing element throws on the first addEventListener in init(), and the page
+   * never leaves the drop zone. Nothing else in the suite would notice. */
+  ok('every element app.js looks up exists in the page', () => {
+    const present = new Set([...read('index.html').matchAll(/id="([\w-]+)"/g)].map(m => m[1]));
+    const used = new Set([...read('src/app.js').matchAll(/\$\(['"]([\w-]+)['"]\)/g)].map(m => m[1]));
+    const missing = [...used].filter(id => !present.has(id));
+    if (missing.length) fail('app.js looks up #' + missing.join(', #') + ' but index.html defines no such element');
+    return used.size + ' ids resolved';
+  });
+
   ok('no element toggled by [hidden] is unguarded', () => {
     // #loading carries an author `display: flex`, so the [hidden] rule is what keeps it off the screen.
     const hiddenIds = new Set([
