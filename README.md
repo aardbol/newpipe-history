@@ -64,13 +64,13 @@ src/core.js                  # pure logic — all SQL lives here (browser + node
 src/app.js                   # UI
 src/style.css                # dark theme
 build.py                     # stages index.html + src/ + vendor/ into site/
-Makefile                     # every command below as a target; make help lists them
+Makefile                     # every command below as a target; CI runs make ci
 fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
 test/core.test.js            # 20 data-independent tests against any export db (node)
 test/site.test.js            # static checks on the staged site
 test/browser-sim.js          # staged page: [hidden] vs author CSS, then scripts in a VM
-.github/workflows/build.yml  # CI: build + test on push/PR; push to main deploys site/ to Pages
+.github/workflows/build.yml  # CI: make ci on push/PR; push to main deploys site/
 ```
 
 Shortest path to a local copy:
@@ -94,8 +94,9 @@ node test/site.test.js
 node test/browser-sim.js /tmp/fixture.db  # or an export .zip
 ```
 
-CI runs these on every push and pull request against the synthetic fixture, and
-a push to `main` deploys `site/` to GitHub Pages; no release artifact is published.
+CI runs `make ci` on every push and pull request, against the synthetic fixture,
+and a push to `main` deploys `site/` to GitHub Pages; no release artifact is
+published.
 
 The tests derive all expected values from the database itself, so they run
 against any NewPipe export. They cover listing/filtering/sorting, chart
