@@ -8,14 +8,14 @@ the page loads its own scripts and the SQLite engine from the same origin and ma
 so your database never leaves the page. SQLite runs as embedded WASM
 ([sql.js](https://github.com/sql-js/sql.js)) and zip handling is [fflate](https://github.com/101arrowz/fflate).
 
-To run it from a checkout, `python3 build.py`, then
+From a checkout, build with `python3 build.py` and serve the result with
 `python3 -m http.server -d site`; see [Development](#development).
 
 ## Features
 
 - **Input**: drop `newpipe.db`, the NewPipe export `.zip`, or select
   `newpipe.db` + `newpipe.settings` + `preferences.json` together.
-  Settings files found in the input are carried through to the export untouched.
+  Any settings files in the input go into the export untouched.
   If the input had none, the export ships just the database and NewPipe keeps its
   own settings, since a placeholder would break the import.
 - **Overview**: watched videos, total plays, approximate watch time
@@ -25,17 +25,17 @@ To run it from a checkout, `python3 build.py`, then
   (on the *last* watch of each video), six sort modes, pagination.
 - **Multi-select actions**: select a page, select everything matching the
   current filters, delete selected or delete all matching. Each action asks for
-  confirmation of what will happen.
+  confirmation first, with the number of videos it will delete.
 - **Multi-level undo** for every delete, until the page is reloaded.
 - **Export**: a `NewPipeData-modified-<timestamp>.zip` you can import via
   NewPipe → Settings → Content → Import. The input file is never modified;
   all changes happen on an in-memory copy until you export.
 - Thumbnails are off by default because loading them fetches images from
-  YouTube & co.; a toggle turns them on.
+  YouTube & co. A toggle turns them on.
 
 ## Delete semantics
 
-Mirrors NewPipe's own history deletion, so the result stays consistent:
+This mirrors NewPipe's own history deletion:
 
 - removes all `stream_history` rows and `stream_state` (resume positions)
   for the chosen videos;
@@ -64,6 +64,7 @@ src/core.js                  # pure logic — all SQL lives here (browser + node
 src/app.js                   # UI
 src/style.css                # dark theme
 build.py                     # stages index.html + src/ + vendor/ into site/
+Makefile                     # every command below as a target; make help lists them
 fetch-vendor.sh              # downloads pinned vendor libs, verifies sha256
 test/make-fixture.js         # generates a synthetic NewPipe-schema db (no personal data)
 test/core.test.js            # 20 data-independent tests against any export db (node)
@@ -72,7 +73,16 @@ test/browser-sim.js          # staged page: [hidden] vs author CSS, then scripts
 .github/workflows/build.yml  # CI: build + test on push/PR; push to main deploys site/ to Pages
 ```
 
-Rebuild and test (needs Python 3, curl and Node.js):
+Shortest path to a local copy:
+
+```sh
+make serve          # stages site/ and serves it; PORT= overrides the port
+make serve-subpath  # same page under /newpipe-history/, the base Pages uses
+```
+
+`make help` lists the rest: `make ci` replays the build job, and `make test DB=…`
+runs the suites against a `newpipe.db` or a NewPipe export `.zip`. If you would
+rather run them yourself (needs Python 3, curl and Node.js):
 
 ```sh
 ./fetch-vendor.sh                         # once; vendor/ is gitignored
@@ -85,7 +95,7 @@ node test/browser-sim.js /tmp/fixture.db  # or an export .zip
 ```
 
 CI runs these on every push and pull request against the synthetic fixture, and
-a push to `main` deploys `site/` to GitHub Pages. There is no release artifact.
+a push to `main` deploys `site/` to GitHub Pages; no release artifact is published.
 
 The tests derive all expected values from the database itself, so they run
 against any NewPipe export. They cover listing/filtering/sorting, chart
