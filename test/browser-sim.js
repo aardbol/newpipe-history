@@ -1,7 +1,7 @@
-/* Browser-simulation smoke test: executes the built index.html's inline
- * scripts in a VM with browser-like globals (no module/exports/define),
- * then loads the real db through the same code path app.js uses.
- * Run: node test/browser-sim.js /path/to/newpipe.db
+/* Browser-simulation smoke test: executes the staged site's own script files in
+ * a VM with browser-like globals (no module/exports/define), then loads a real
+ * database through the same code path app.js uses.
+ * Run: node test/browser-sim.js /path/to/newpipe.db [siteDir]
  */
 'use strict';
 const fs = require('fs');
@@ -10,47 +10,37 @@ const path = require('path');
 
 const DB_PATH = process.argv[2];
 if (!DB_PATH) { console.error('usage: node test/browser-sim.js /path/to/newpipe.db-or-export.zip'); process.exit(2); }
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-if (scripts.length !== 5) throw new Error('expected 5 inline scripts, got ' + scripts.length);
-
-const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1].replace(/\/\*[\s\S]*?\*\//g, ' ');
-const hiddenIds = new Set([
-  ...[...html.matchAll(/id="([\w-]+)"[^>]*\bhidden\b/g)].map(m => m[1]),
-  ...[...html.matchAll(/\$\(['"]([\w-]+)['"]\)\.hidden\s*=/g)].map(m => m[1]),
-]);
-const overridden = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-  .filter(([, sel, body]) => /(^|[;{\s])display\s*:/.test(body))
-  .flatMap(([, sel]) => [...hiddenIds].filter(id => new RegExp('#' + id + '(?![\\w-])').test(sel)))
-  .filter((id, i, all) => all.indexOf(id) === i);
-const guarded = /\[\s*hidden\s*\]\s*\{[^}]*display\s*:\s*none\s*!important/i.test(css);
-if (overridden.length && !guarded) {
-  throw new Error('[hidden] is overridden by author display rules for: ' + overridden.join(', ') +
-    '. Add [hidden] { display: none !important; } to src/style.css');
-}
-console.log(`visibility check: ${hiddenIds.size} ids toggled by [hidden], ` +
-  `${overridden.length} with an author display rule, guard ${guarded ? 'present' : 'not needed'}`);
+// The static [hidden] visibility check lives in test/site.test.js now: it inspects
+// the staged files, not a running page, so it has no business being here.
+const SITE = path.resolve(process.argv[3] || path.join(__dirname, '..', 'site'));
+const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+if (srcs.length !== 4) throw new Error('expected 4 script tags in ' + SITE + ', got ' + srcs.length);
 
 const ctx = vm.createContext({
   console, TextDecoder, TextEncoder, setTimeout, clearTimeout,
-  atob: s => Buffer.from(s, 'base64').toString('binary'),
   INPUT_BYTES: new Uint8Array(fs.readFileSync(DB_PATH)),
   INPUT_IS_ZIP: /\.zip$/i.test(DB_PATH),
+  // The harness hands over raw bytes because a Node VM has no fetch; a browser
+  // streams the same file through the locateFile hook in app.js.
+  WASM_BYTES: new Uint8Array(fs.readFileSync(path.join(SITE, 'vendor/sql-wasm.wasm'))),
 });
 ctx.window = ctx;
 ctx.globalThis = ctx;
 
-for (const s of scripts.slice(0, 4)) vm.runInContext(s, ctx); // sql.js, fflate, WASM_BASE64, core
+// Everything but app.js, which touches document and location at load and has no
+// DOM here. Selecting by name rather than by position keeps this honest if a
+// script is ever reordered.
+const runnable = srcs.filter(s => s !== 'src/app.js');
+if (runnable.length !== 3) throw new Error('expected 3 runnable scripts besides app.js, got ' + runnable.join(', '));
+for (const s of runnable) vm.runInContext(fs.readFileSync(path.join(SITE, s), 'utf8'), ctx); // sql.js, fflate, core
 // NOTE: no `process` in the VM — sql.js detects Node via it, browsers have none.
 
 vm.runInContext(`
 (async () => {
   if (typeof initSqlJs !== 'function') throw new Error('initSqlJs not global');
   if (typeof fflate === 'undefined') throw new Error('fflate not global');
-  const bin = atob(WASM_BASE64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const SQL = await initSqlJs({ wasmBinary: bytes });
+  const SQL = await initSqlJs({ wasmBinary: WASM_BYTES });
   // mirror app.js handleFiles(): zip input → unzipSync + findEntry + carried settings
   let dbBytes = INPUT_BYTES, carried = {};
   if (INPUT_IS_ZIP) {

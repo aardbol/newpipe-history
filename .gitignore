@@ -1,5 +1,5 @@
-# index.html is built by CI and attached to releases; vendor libs are fetched pinned
-index.html
+# site/ is staged by build.py and deployed to Pages; vendor libs are fetched pinned
+site/
 vendor/
 # never commit anyone's watch history
 *.db
