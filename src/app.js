@@ -193,7 +193,7 @@
     });
   }
 
-  /* The year picker drives the monthly chart only. Hourly and weekday stay all-time. */
+  /* The year picker scopes the monthly chart; the stat tiles stay all-time. */
   function syncYear(c) {
     var sel = $('chartYear');
     if (!c.years.length) {
@@ -227,10 +227,6 @@
       return state.chartYear + '-' + String(i + 1).padStart(2, '0');
     });
     barChart($('chartMonthly'), MONTHS, vals, titles);
-    barChart($('chartHourly'), Array.from({ length: 24 }, function (_, i) { return i % 3 === 0 ? String(i) : ''; }), c.hourly,
-      Array.from({ length: 24 }, function (_, i) { return i + ':00–' + i + ':59'; }));
-    var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    barChart($('chartWeekday'), wd, c.weekday);
   }
 
   function readFilters() {
@@ -307,7 +303,7 @@
       tdAct.className = 'act-cell';
       var del = document.createElement('button');
       del.type = 'button';
-      del.className = 'row-del';
+      del.className = 'row-del danger';
       del.textContent = '✕';
       del.title = 'Delete this video from history';
       del.setAttribute('aria-label', 'Delete "' + r.title + '" from history');

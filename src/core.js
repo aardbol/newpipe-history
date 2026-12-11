@@ -133,7 +133,7 @@
   /* Charts use raw history rows weighted by repeat_count, in the viewer's
    * local timezone. JS computes the buckets, which keeps DST correct. */
   function charts(db) {
-    var monthly = {}, byYear = {}, hourly = new Array(24).fill(0), weekday = new Array(7).fill(0);
+    var monthly = {}, byYear = {};
     var stmt = db.prepare('SELECT access_date, repeat_count FROM stream_history');
     while (stmt.step()) {
       var row = stmt.get();
@@ -144,15 +144,13 @@
       monthly[key] = (monthly[key] || 0) + n;
       if (!byYear[year]) byYear[year] = new Array(12).fill(0);
       byYear[year][month] += n;
-      hourly[d.getHours()] += n;
-      weekday[d.getDay()] += n;
     }
     stmt.free();
     var months = Object.keys(monthly).sort().map(function (k) {
       return { key: k, plays: monthly[k] };
     });
     var years = Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; });
-    return { monthly: months, hourly: hourly, weekday: weekday, years: years, byYear: byYear };
+    return { monthly: months, years: years, byYear: byYear };
   }
 
   function captureRows(db, table, ids) {

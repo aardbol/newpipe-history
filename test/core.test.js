@@ -109,12 +109,12 @@ const one = (db, sql) => db.exec(sql)[0].values[0][0];
     const f = { search: term };
     assert.strictEqual(core.allMatchingIds(db, f).length, core.listEntries(db, f, 1, 0).total);
   });
-  ok('charts bucket totals equal total plays', () => {
+  ok('charts monthly buckets equal total plays', () => {
     const c = core.charts(db);
     const sum = a => a.reduce((x, y) => x + y, 0);
     assert.strictEqual(sum(c.monthly.map(m => m.plays)), s0.plays);
-    assert.strictEqual(sum(c.hourly), s0.plays);
-    assert.strictEqual(sum(c.weekday), s0.plays);
+    assert.strictEqual(c.hourly, undefined, 'the hour-of-day chart is gone from the page');
+    assert.strictEqual(c.weekday, undefined, 'the weekday chart is gone from the page');
   });
   ok('charts buckets plays by year and month', () => {
     const c = core.charts(db);
