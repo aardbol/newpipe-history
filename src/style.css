@@ -52,7 +52,7 @@ input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent);
   margin-top: 5vh;
   border: 2px dashed var(--border);
   border-radius: 16px;
-  padding: 40px 24px 44px;
+  padding: 40px clamp(14px, 4vw, 24px) 44px;
   text-align: center;
   transition: border-color .15s, background .15s;
 }
@@ -146,6 +146,24 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .page-nav { display: flex; gap: 6px; margin-left: auto; }
 #pageInfo { color: var(--muted); font-size: 13px; }
 
+/* Narrow screens: let the text wrap instead of cutting columns off. The table needs
+ * about 690px of minimum content width while its cells refuse to wrap, and the card
+ * clips rather than scrolls, so below that the Plays and Last watched columns were
+ * simply unreachable. overflow-x: auto here is the fallback for what wrapping cannot
+ * solve; it costs the sticky header below 700px, which is the lesser loss. */
+@media (max-width: 700px) {
+  .table-card { overflow-x: auto; }
+  th, td { padding: 6px; }
+  .title-cell { max-width: none; min-width: 150px; }
+  .title-cell a, .channel { white-space: normal; overflow-wrap: anywhere; }
+  .date-cell { white-space: normal; font-size: 12px; }
+  td.num, th.num { padding-left: 4px; padding-right: 4px; }
+  .plays-badge { padding: 2px 7px; font-size: 12px; }
+  .thumb-cell { width: 52px; }
+  .thumb-cell img, .thumb-placeholder { width: 46px; height: 26px; }
+  .act-cell { width: 46px; }
+  .pagination { flex-wrap: wrap; }
+}
 /* toasts */
 #toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
 .toast {
