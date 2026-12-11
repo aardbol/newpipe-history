@@ -37,8 +37,7 @@ CORE_DB      := $(DB)
 endif
 
 .DEFAULT_GOAL := help
-# A failed recipe must not leave a half-written target that make then treats as
-# up to date (a truncated /tmp/<zip>.db used to satisfy the next `make extract`).
+# A failed recipe must not leave a half-written target that make then treats as up to date.
 .DELETE_ON_ERROR:
 .PHONY: help vendor refresh build serve serve-subpath test fixture extract core site-test \
         sim ci live clean distclean
@@ -60,8 +59,7 @@ refresh: ## re-download and re-verify vendor libs even when present
 
 ## build and serve
 
-# build.py wipes site/ and restages it, so this target always runs. Copying seven files takes milliseconds,
-# and an unconditional stage cannot leave stale output. Two builds at once collide in site/, so do not run make in parallel.
+# build.py wipes site/, so two makes at once collide.
 build: $(VENDOR) ## stage site/ from index.html + src/ + vendor/
 	python3 build.py
 

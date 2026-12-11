@@ -7,8 +7,8 @@ cd "$(dirname "$0")"
 mkdir -p vendor
 
 fetch() { # url file sha256
-  # Download beside the target and rename only after the checksum passes, so a
-  # failure cannot leave unverified bytes where a later build would stage them.
+  # Download beside the target and rename after the checksum, so a failed fetch
+  # cannot leave bytes a later build would stage.
   tmp="vendor/$2.tmp"
   curl -fsSL -o "$tmp" "$1" || { rm -f "$tmp"; return 1; }
   echo "$3  $tmp" | sha256sum -c - || { rm -f "$tmp"; return 1; }

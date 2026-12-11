@@ -174,19 +174,18 @@
     $('statRange').textContent = s.firstDate ? fmtDate(s.firstDate) + ' → ' + fmtDate(s.lastDate) : '—';
   }
 
-  /* Local calendar date as the value format of <input type=date>. */
+  /* Keep this local: toISOString() would shift the date across a timezone boundary. */
   function ymd(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
       String(d.getDate()).padStart(2, '0');
   }
-  /* monthBounds(2026, 0) -> the first and last day of January 2026. Day 0 of the next
-   * month is the last day of this one, which keeps month lengths and leap years right. */
+  /* monthBounds(2026, 0) -> first and last day of January 2026.
+   * Day 0 of the next month is the last day of this one. */
   function monthBounds(year, month0) {
     return { from: ymd(new Date(year, month0, 1)), to: ymd(new Date(year, month0 + 1, 0)) };
   }
-  /* 'YYYY-MM' when the two date boxes hold exactly one whole calendar month, else null.
-   * Read back from the boxes, so editing them by hand cannot leave a highlighted bar
-   * claiming a filter that is no longer there. */
+  /* 'YYYY-MM' if the date boxes hold exactly one whole month, else null.
+   * Read back from the boxes so a hand edit cannot leave a stale highlight. */
   function monthFilter() {
     var from = $('dateFrom').value, to = $('dateTo').value;
     var m = /^(\d{4})-(\d{2})-\d{2}$/.exec(from);
@@ -194,9 +193,7 @@
     var b = monthBounds(+m[1], +m[2] - 1);
     return from === b.from && to === b.to ? m[1] + '-' + m[2] : null;
   }
-  /* Clicking a bar writes that month into the date boxes, so the filter stays visible
-   * and editable where the other filters live, and Clear filters clears it with them.
-   * Clicking the month that is already on takes it back off. */
+  /* A bar click reuses the date boxes, so the filter stays visible and Clear filters still works. */
   function pickMonth(year, month) {
     var key = year + '-' + String(month).padStart(2, '0');
     var b = monthBounds(year, month - 1);
@@ -211,8 +208,7 @@
     renderTable();
     paintSelection();
   }
-  /* Repaints which bar is highlighted without re-running charts(), whose full rescan
-   * is the expensive part of a render and does not depend on the filter. */
+  /* Repaints the highlight only; charts() rescans every history row, which a class change does not need. */
   function paintSelection() {
     var sel = monthFilter(), el = $('chartMonthly');
     el.classList.toggle('filtered', sel !== null);
@@ -238,8 +234,7 @@
       lbl.className = 'bar-label';
       lbl.textContent = labels[i];
       if (onClick) {
-        // The whole column takes the click, so a month with zero plays can still
-        // clear a filter someone set earlier.
+        // The column is the target, so a zero-play month still has a hit area.
         col.classList.add('clickable');
         col.tabIndex = 0;
         col.setAttribute('role', 'button');
@@ -273,8 +268,8 @@
       return;
     }
     if (c.years.indexOf(state.chartYear) === -1) state.chartYear = c.years[c.years.length - 1];
-    // Rebuilding options on every render would drop the user's selection focus, so it
-    // only happens when the set of years changed.
+    // Rebuilding the options on every render would drop the user's selection focus,
+    // so only a changed set of years rebuilds them.
     var key = c.years.join(',');
     if (key !== state.chartYearsKey) {
       sel.length = 0;
@@ -443,7 +438,6 @@
     if (!confirm(msg)) return;
     performDelete(ids, 'Deleted ' + fmtInt(ids.length) + ' videos from history.');
   }
-  /* The delete itself. Every caller is one click, so the toast has to carry the way back. */
   function performDelete(ids, message) {
     if (!ids.length) return;
     try {
@@ -458,8 +452,8 @@
     }
   }
 
-  /* Undo one journal entry by identity, so a toast restores the delete it names
-   * even when several deletes are pending. */
+  /* Undo by journal entry, so a toast restores the delete it names even when several
+   * deletes are pending. */
   function undoEntry(entry) {
     var i = state.journal.indexOf(entry);
     if (i === -1) return;
@@ -533,9 +527,8 @@
   function init() {
     if (IS_FILE) toast(NEEDS_SERVER, 'err');
     if (!IS_FILE) {
-      // Fetch the engine now so opening the first file needs no network. A failure is
-      // left quiet on purpose: getSQL clears the cached promise, so the first drop
-      // retries and reports the problem where the user can act on it.
+      // Fetch the engine with the page so the first file needs no network. A failure is left
+      // quiet: getSQL clears the cached promise, so the first drop retries and reports it.
       getSQL().catch(function () {});
     }
     var dz = $('dropzone');

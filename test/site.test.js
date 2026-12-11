@@ -26,9 +26,8 @@ function walk(dir, acc) {
   }
   return acc;
 }
-/* These are asset references, so anchors are out of scope: a root-absolute <a href> is only a broken link,
- * while a root-absolute <link href> or <script src> takes the page down under a subpath.
- * That is the failure this suite exists to prevent. */
+/* Anchors are out of scope because a root-absolute <a href> is only a broken link, while
+ * a root-absolute <link href> or <script src> takes the page down under a subpath. */
 function assetRefs(html) {
   return [...html.matchAll(/<(?:link|script|img)\b[^>]*?>/gi)]
     .flatMap(m => [...m[0].matchAll(/(?:href|src)="([^"]+)"/g)].map(x => x[1]));
@@ -86,8 +85,8 @@ try {
   });
 
   ok('the wasm URL is decided in app.js, and points at vendor/', () => {
-    // The quote is part of the match on purpose: '/vendor/' also contains the
-    // substring "vendor/", but a root-absolute path 404s under /newpipe-history/.
+    // The quote is part of the match: '/vendor/' also contains 'vendor/', and a
+    // root-absolute path 404s under /newpipe-history/.
     if (!/locateFile[\s\S]{0,120}['"](?:\.\/)?vendor\//.test(read('src/app.js'))) {
       fail('src/app.js has no locateFile returning a vendor/ path — nothing else in the page references the .wasm');
     }
@@ -109,8 +108,8 @@ try {
     return 'guard present';
   });
 
-  /* A missing element throws on the first addEventListener in init(), and the page
-   * never leaves the drop zone. Nothing else in the suite would notice. */
+  /* A missing element throws on the first addEventListener in init() and the page never
+   * leaves the drop zone; no other check would catch it. */
   ok('every element app.js looks up exists in the page', () => {
     const present = new Set([...read('index.html').matchAll(/id="([\w-]+)"/g)].map(m => m[1]));
     const used = new Set([...read('src/app.js').matchAll(/\$\(['"]([\w-]+)['"]\)/g)].map(m => m[1]));
@@ -120,7 +119,7 @@ try {
   });
 
   ok('no element toggled by [hidden] is unguarded', () => {
-    // #loading carries an author `display: flex`, so the [hidden] rule is what keeps it off the screen.
+    // #loading has an author `display: flex`, so the [hidden] rule is what keeps it off the screen.
     const hiddenIds = new Set([
       ...[...read('index.html').matchAll(/id="([\w-]+)"[^>]*\bhidden\b/g)].map(m => m[1]),
       ...[...read('src/app.js').matchAll(/\$\(['"]([\w-]+)['"]\)\.hidden\s*=/g)].map(m => m[1]),
@@ -152,8 +151,8 @@ try {
     return 'clean';
   });
 
-  /* A class the code adds but the stylesheet never mentions renders as nothing. The
-   * interaction still works, so no other check notices a state change going invisible. */
+  /* A class the code adds but the stylesheet never mentions renders as nothing, and no
+   * other check would notice. */
   ok('every class the page uses is styled', () => {
     const css = read('src/style.css');
     const used = new Set();
