@@ -97,6 +97,18 @@ header h1 span { color: var(--accent); }
 .bar { width: 100%; max-width: 96px; background: var(--accent); border-radius: 3px 3px 0 0; opacity: .85; }
 .bar-col:hover .bar { opacity: 1; }
 .bar-label { font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; height: 14px; }
+.chart-card .hint { font-size: 11px; color: var(--muted); font-weight: 400; opacity: .8; }
+/* Clicking is on the whole column, so a month with zero plays still has a hit area.
+   While a month is on, the rest recede. Opacity carries that, since a bar already
+   changes opacity on hover. */
+.bar-col.clickable { cursor: pointer; }
+.bar-col.clickable:hover .bar { opacity: 1; box-shadow: inset 0 0 0 1px var(--text); }
+.bar-col:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.chart.filtered .bar { opacity: .32; }
+.chart.filtered .bar-col:hover .bar { opacity: .6; }
+.chart.filtered .bar-col.active .bar { opacity: 1; box-shadow: inset 0 0 0 1px var(--text); }
+.bar-col.active .bar-label { color: var(--text); font-weight: 600; }
+@media (max-width: 700px) { .chart-card .hint { display: none; } }
 
 /* filters */
 .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }

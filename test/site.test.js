@@ -152,6 +152,24 @@ try {
     return 'clean';
   });
 
+  /* A class the code adds but the stylesheet never mentions renders as nothing. The
+   * interaction still works, so no other check notices a state change going invisible. */
+  ok('every class the page uses is styled', () => {
+    const css = read('src/style.css');
+    const used = new Set();
+    for (const rel of ['src/app.js', 'index.html']) {
+      const text = read(rel);
+      const pats = rel.endsWith('.js')
+        ? [/className\s*=\s*'([^']*)'/g, /classList\.(?:add|remove|toggle|contains)\('([^']*)'/g]
+        : [/class="([^"]*)"/g];
+      for (const p of pats) {
+        for (const m of text.matchAll(p)) m[1].split(/\s+/).forEach(c => { if (c) used.add(c); });
+      }
+    }
+    const missing = [...used].filter(c => !new RegExp('\\.' + c + '(?![\\w-])').test(css));
+    if (missing.length) fail('no rule for .' + missing.join(', .') + ' in src/style.css');
+    return used.size + ' classes styled';
+  });
   console.log(`\nSITE-TEST PASSED (${passed} checks, ${walk(SITE, []).length} staged files)`);
 } catch (e) {
   console.error(e instanceof Error && e.message.startsWith('FAIL:') ? e.message : e);

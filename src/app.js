@@ -174,7 +174,57 @@
     $('statRange').textContent = s.firstDate ? fmtDate(s.firstDate) + ' → ' + fmtDate(s.lastDate) : '—';
   }
 
-  function barChart(el, labels, values, titles) {
+  /* Local calendar date as the value format of <input type=date>. */
+  function ymd(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+  /* monthBounds(2026, 0) -> the first and last day of January 2026. Day 0 of the next
+   * month is the last day of this one, which keeps month lengths and leap years right. */
+  function monthBounds(year, month0) {
+    return { from: ymd(new Date(year, month0, 1)), to: ymd(new Date(year, month0 + 1, 0)) };
+  }
+  /* 'YYYY-MM' when the two date boxes hold exactly one whole calendar month, else null.
+   * Read back from the boxes, so editing them by hand cannot leave a highlighted bar
+   * claiming a filter that is no longer there. */
+  function monthFilter() {
+    var from = $('dateFrom').value, to = $('dateTo').value;
+    var m = /^(\d{4})-(\d{2})-\d{2}$/.exec(from);
+    if (!m) return null;
+    var b = monthBounds(+m[1], +m[2] - 1);
+    return from === b.from && to === b.to ? m[1] + '-' + m[2] : null;
+  }
+  /* Clicking a bar writes that month into the date boxes, so the filter stays visible
+   * and editable where the other filters live, and Clear filters clears it with them.
+   * Clicking the month that is already on takes it back off. */
+  function pickMonth(year, month) {
+    var key = year + '-' + String(month).padStart(2, '0');
+    var b = monthBounds(year, month - 1);
+    if (monthFilter() === key) {
+      $('dateFrom').value = '';
+      $('dateTo').value = '';
+    } else {
+      $('dateFrom').value = b.from;
+      $('dateTo').value = b.to;
+    }
+    state.page = 0;
+    renderTable();
+    paintSelection();
+  }
+  /* Repaints which bar is highlighted without re-running charts(), whose full rescan
+   * is the expensive part of a render and does not depend on the filter. */
+  function paintSelection() {
+    var sel = monthFilter(), el = $('chartMonthly');
+    el.classList.toggle('filtered', sel !== null);
+    Array.from(el.children).forEach(function (col, i) {
+      var key = state.chartYear === null ? '' :
+        state.chartYear + '-' + String(i + 1).padStart(2, '0');
+      col.classList.toggle('active', sel !== null && sel === key);
+      col.setAttribute('aria-pressed', String(sel !== null && sel === key));
+    });
+  }
+  function barChart(el, labels, values, titles, onClick, selKey) {
+    selKey = selKey || null;
     var max = Math.max.apply(null, values.concat([1]));
     el.innerHTML = '';
     values.forEach(function (v, i) {
@@ -187,10 +237,29 @@
       var lbl = document.createElement('div');
       lbl.className = 'bar-label';
       lbl.textContent = labels[i];
+      if (onClick) {
+        // The whole column takes the click, so a month with zero plays can still
+        // clear a filter someone set earlier.
+        col.classList.add('clickable');
+        col.tabIndex = 0;
+        col.setAttribute('role', 'button');
+        col.setAttribute('aria-pressed', String(titles && titles[i] === selKey));
+        col.title += ' (click to filter the list to this month)';
+        col.addEventListener('click', function () { onClick(i); });
+        col.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(i); }
+        });
+      }
       col.appendChild(bar);
       col.appendChild(lbl);
       el.appendChild(col);
     });
+    el.classList.toggle('filtered', selKey !== null);
+    if (selKey) {
+      Array.from(el.children).forEach(function (col, i) {
+        if (titles && titles[i] === selKey) col.classList.add('active');
+      });
+    }
   }
 
   /* The year picker scopes the monthly chart; the stat tiles stay all-time. */
@@ -226,7 +295,9 @@
     var titles = state.chartYear === null ? null : MONTHS.map(function (_, i) {
       return state.chartYear + '-' + String(i + 1).padStart(2, '0');
     });
-    barChart($('chartMonthly'), MONTHS, vals, titles);
+    barChart($('chartMonthly'), MONTHS, vals, titles, titles ? function (i) {
+      pickMonth(state.chartYear, i + 1);
+    } : null, monthFilter());
   }
 
   function readFilters() {
@@ -488,7 +559,7 @@
     $('exportBtn').addEventListener('click', doExport);
     $('undoBtn').addEventListener('click', doUndo);
 
-    var refilter = function () { state.page = 0; renderTable(); };
+    var refilter = function () { state.page = 0; renderTable(); paintSelection(); };
     $('searchInput').addEventListener('input', debounce(refilter, 250));
     $('dateFrom').addEventListener('change', refilter);
     $('dateTo').addEventListener('change', refilter);
@@ -507,7 +578,15 @@
     });
 
     $('chartYear').addEventListener('change', function (e) {
+      var month = monthFilter();
       state.chartYear = +e.target.value;
+      // A month from the old year no longer matches the chart it came from.
+      if (month && +month.slice(0, 4) !== state.chartYear) {
+        $('dateFrom').value = '';
+        $('dateTo').value = '';
+        state.page = 0;
+        renderTable();
+      }
       renderCharts();
     });
 

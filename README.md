@@ -24,6 +24,10 @@ From a checkout, build with `python3 build.py` and serve the result with
   `%` and `_` are literal; date-range filter
   (on the *last* watch of each video), six sort modes, and pagination with
   first, previous, next and last.
+- **Chart drill-down**: clicking a bar in *Plays per month* fills that month into the
+  date-range filter, and clicking it again clears it. The bar counts plays in the month
+  while the filter looks at the last watch, so a video rewatched in a later month shows
+  up there instead. Changing the year in the chart drops a month that no longer fits.
 - **Multi-select actions**: select a page, select everything matching the
   current filters, delete selected or delete all matching. Each of those asks for
   confirmation first, with the number of videos it will delete.
