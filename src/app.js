@@ -465,6 +465,12 @@
 
   function init() {
     if (IS_FILE) toast(NEEDS_SERVER, 'err');
+    if (!IS_FILE) {
+      // Fetch the engine now so opening the first file needs no network. A failure is
+      // left quiet on purpose: getSQL clears the cached promise, so the first drop
+      // retries and reports the problem where the user can act on it.
+      getSQL().catch(function () {});
+    }
     var dz = $('dropzone');
     $('pickBtn').addEventListener('click', function () { $('fileInput').click(); });
     $('fileInput').addEventListener('change', function (e) { handleFiles(e.target.files); });
